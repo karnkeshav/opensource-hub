@@ -1,0 +1,58 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelStudio Photoshop Pro</title>
+<meta name="description" content="A free, offline, layered image editor in one small HTML file. Layers, masks, selections, brushes, retouching, adjustments, filters, text. Reads and writes PSD.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">&#9670;</span> PixelStudio <b>Photoshop Pro</b></div>
+    <nav id="menubar" role="menubar" aria-label="Menu"></nav>
+    <div class="grow"></div>
+    <button id="b-undo" class="rb" type="button" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button>
+    <button id="b-redo" class="rb" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
+    <button id="b-export" class="btn primary" type="button" title="Export as PNG, JPEG or WebP">Export</button>
+  </header>
+  <div id="opts" class="opts" role="toolbar" aria-label="Tool options"></div>
+  <main id="main">
+    <aside id="tools" aria-label="Tools"></aside>
+    <section id="center">
+      <div id="tabs" role="tablist" aria-label="Open documents"></div>
+      <div id="stage">
+        <div id="start">
+          <h1>PixelStudio <b>Photoshop Pro</b></h1>
+          <p>A layered image editor that runs offline in your browser. Nothing is uploaded.</p>
+          <div class="sbtn"><button id="sc-new" class="btn primary" type="button">New document</button><button id="sc-open" class="btn" type="button">Open image, PSD or project</button><button id="sc-sample" class="btn" type="button">Try a sample</button></div>
+          <p class="muted">Or drop a file here, or paste an image (Ctrl+V).</p>
+        </div>
+      </div>
+      <footer id="status">
+        <span id="st-xy" class="muted"></span><span id="st-sel" class="muted"></span><span class="grow"></span><span id="st-dims" class="muted"></span>
+        <label class="zl">Zoom <select id="zoom" aria-label="Zoom"><option value="fit">Fit</option><option value="12">12%</option><option value="25">25%</option><option value="33">33%</option><option value="50">50%</option><option value="67">67%</option><option value="100" selected>100%</option><option value="200">200%</option><option value="300">300%</option><option value="400">400%</option><option value="800">800%</option><option value="1600">1600%</option></select></label>
+      </footer>
+    </section>
+    <aside id="side" aria-label="Panels">
+      <section class="pn"><h3>Colour</h3><div id="color"></div></section>
+      <section class="pn lay"><h3>Layers</h3>
+        <div class="lctl">
+          <select id="blend" aria-label="Blend mode"></select>
+          <label class="op">Opacity <input id="opacity" type="range" min="0" max="100" value="100"><input id="opnum" type="number" min="0" max="100" value="100" aria-label="Opacity percent"></label>
+          <button id="lock-a" class="rb sm" type="button" title="Lock transparent pixels">&#9638;</button><button id="lock-all" class="rb sm" type="button" title="Lock layer">&#128274;</button>
+        </div>
+        <div id="layers" role="listbox" aria-label="Layers"></div>
+        <div class="lbtn">
+          <button id="lb-new" class="rb sm" type="button" title="New layer (Ctrl+Shift+N)">New</button><button id="lb-dup" class="rb sm" type="button" title="Duplicate layer (Ctrl+J)">Copy</button><button id="lb-mask" class="rb sm" type="button" title="Add or delete layer mask">Mask</button><button id="lb-fx" class="rb sm" type="button" title="Layer style: shadow, stroke, colour overlay">fx</button><button id="lb-del" class="rb sm" type="button" title="Delete layer">Delete</button>
+        </div>
+      </section>
+      <section class="pn hist"><h3>History</h3><div id="history"></div></section>
+    </aside>
+  </main>
+</div>
+<script>/*JS*/</script>
+</body>
+</html>

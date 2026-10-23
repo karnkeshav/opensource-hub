@@ -260,5 +260,57 @@
         "sha256": "1bde9833a53cf96cd376b0ccb6545a26a1bf5f3c6f829d9ad481b2029526a08b"
       }
     ]
+  },
+  {
+    "id": "pixelstudio-photoshop-pro",
+    "name": "PixelStudio Photoshop Pro",
+    "icon": "🎨",
+    "tagline": "An offline layered image editor: layers, masks, selections, brushes, retouching, adjustments, filters and text. Reads and writes PSD. Nothing is uploaded.",
+    "tags": [
+      "Image editor",
+      "Layers",
+      "PSD",
+      "Offline"
+    ],
+    "size": "48 KB",
+    "platform": "Windows, macOS & Linux (opens in Chrome or Edge)",
+    "asset": "PixelStudio-Photoshop-Pro-Windows.zip",
+    "sha256": "f650b87ce92f6dfff480325a95d9734f8e542ab858cdac558b6fb62666d421bd",
+    "released": false,
+    "runOnline": "",
+    "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/pixelstudio-photoshop-pro",
+    "tag": "pixelstudio-photoshop-pro-v1.0.0",
+    "downloads": [
+      {
+        "os": "Windows",
+        "icon": "🪟",
+        "name": "Windows",
+        "badge": "Windows 10/11",
+        "file": ".zip",
+        "size": "49 KB",
+        "asset": "PixelStudio-Photoshop-Pro-Windows.zip",
+        "sha256": "f650b87ce92f6dfff480325a95d9734f8e542ab858cdac558b6fb62666d421bd"
+      },
+      {
+        "os": "macOS",
+        "icon": "🍎",
+        "name": "macOS",
+        "badge": "macOS 11+",
+        "file": ".zip",
+        "size": "49 KB",
+        "asset": "PixelStudio-Photoshop-Pro-macOS.zip",
+        "sha256": "70de6a64121f1ce1aefc3269cbae7adad8c4d7043e1a255985c9df33ebca2395"
+      },
+      {
+        "os": "Linux",
+        "icon": "🐧",
+        "name": "Linux",
+        "badge": "Any distro",
+        "file": ".tar.gz",
+        "size": "48 KB",
+        "asset": "PixelStudio-Photoshop-Pro-Linux.tar.gz",
+        "sha256": "b14cd8778e4dc9fd0dbe421269112be1991c23f782e757784d3099d63d8f3a44"
+      }
+    ]
   }
 ]

@@ -1,0 +1,15 @@
+﻿{
+  "name": "pixelstudio-photoshop-pro",
+  "version": "1.0.0",
+  "description": "PixelStudio Photoshop Pro - an offline layered image editor in one small HTML file",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

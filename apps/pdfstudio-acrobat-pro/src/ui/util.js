@@ -75,7 +75,7 @@ export function dialog(title, fields, { ok = 'OK', cancel = 'Cancel', width, ext
       return out;
     };
     const okBtn = ok ? h('button', { class: 'btn primary', type: 'button', onclick: () => done(collect()) }, ok) : null;
-    const back = h('div', { class: 'modal-back', onmousedown: (e) => { if (e.target === back) done(null); } },
+    const back = h('div', { class: 'modal-back', onpointerdown: (e) => { back._bgDown = e.target === back; }, onclick: (e) => { if (e.target === back && back._bgDown) done(null); } },
       h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, style: width ? { width: `min(${width}px, 100%)` } : null },
         h('h2', null, title), hint ? h('p', { class: 'hint' }, hint) : null, h('div', { class: 'body' }, rows, extra),
         h('div', { class: 'foot' }, cancel ? h('button', { class: 'btn', type: 'button', onclick: () => done(null) }, cancel) : null, okBtn)));
@@ -101,7 +101,11 @@ export const confirmDlg = (title, text, ok = 'OK') => dialog(title, [], { hint: 
 export const promptDlg = (title, label, value = '', opts = {}) => dialog(title, [{ name: 'v', label, value, type: opts.type }], opts).then((v) => (v ? v.v : null));
 
 let openMenu = null;
-export function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+let closeMenuCleanup = null;
+export function closeMenu() {
+  if (closeMenuCleanup) { closeMenuCleanup(); closeMenuCleanup = null; }
+  if (openMenu) { openMenu.remove(); openMenu = null; }
+}
 export function menu(items, anchor, at) {
   closeMenu();
   const m = h('div', { class: 'menu', role: 'menu' });
@@ -117,9 +121,11 @@ export function menu(items, anchor, at) {
   m.style.left = Math.max(4, Math.min(innerWidth - mw - 4, r.left)) + 'px';
   m.style.top = Math.max(4, Math.min(innerHeight - mh - 4, r.bottom + 2 > innerHeight - mh ? (anchor ? r.top - mh - 2 : innerHeight - mh - 4) : r.bottom + 2)) + 'px';
   openMenu = m;
+  const off = (e) => { if (!m.contains(e.target)) closeMenu(); };
+  closeMenuCleanup = () => document.removeEventListener('pointerdown', off, true);
   setTimeout(() => {
-    const off = (e) => { if (!m.contains(e.target)) { closeMenu(); document.removeEventListener('mousedown', off, true); } };
-    document.addEventListener('mousedown', off, true);
+    if (openMenu !== m) return;
+    document.addEventListener('pointerdown', off, true);
     m.querySelector('button:not(:disabled)')?.focus();
   });
   m.addEventListener('keydown', (e) => {
@@ -138,9 +144,11 @@ export function download(name, data, type = 'application/octet-stream') {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 export const pickFile = (accept, multiple = false) => new Promise((resolve) => {
-  const i = h('input', { type: 'file', accept, multiple, hidden: true });
-  i.addEventListener('change', () => { resolve([...i.files]); i.remove(); });
-  i.addEventListener('cancel', () => { resolve([]); i.remove(); });
+  const i = h('input', { type: 'file', accept, multiple, style: { position: 'fixed', left: '-9999px', width: '1px', height: '1px', opacity: '0' } });
+  let done = false;
+  const finish = (files) => { if (done) return; done = true; i.remove(); resolve(files); };
+  i.addEventListener('change', () => finish([...i.files]));
+  i.addEventListener('cancel', () => finish([]));
   document.body.append(i); i.click();
 });
 export const readFile = (f) => f.arrayBuffer().then((b) => new Uint8Array(b));

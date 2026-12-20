@@ -1,6 +1,6 @@
 {
   "name": "pdfstudio-acrobat-pro",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "PDFStudio Acrobat Pro - an offline PDF viewer and editor in one small HTML file",
   "private": true,
   "type": "module",

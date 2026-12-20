@@ -834,6 +834,11 @@ textarea {
   gap: 0.45rem;
   overflow-x: auto;
   padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .filter-pill {
@@ -1609,5 +1614,16 @@ textarea {
 
   .app-actions .btn {
     width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn-platform-dl {
+    min-height: 52px;
+    padding: 0.75rem 0.9rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter-pill {
+    min-height: 38px;
   }
 }

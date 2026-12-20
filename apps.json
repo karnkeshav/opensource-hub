@@ -8,14 +8,15 @@
       "Word processor",
       "DOCX",
       "PDF",
-      "Offline"
+      "Offline",
+      "Android"
     ],
     "size": "1.0 MB",
-    "platform": "Windows, macOS & Linux (opens in Chrome or Edge)",
+    "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "DocStudio-Word-Pro-Windows.zip",
     "sha256": "4144194a872deaf65a5bba39f9024dc8586d7b092a342eefe4c888188df3e931",
     "released": true,
-    "runOnline": "",
+    "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/docstudio-word-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/docstudio-word-pro",
     "tag": "v1.0.0",
     "downloads": [
@@ -60,15 +61,16 @@
       "Spreadsheet",
       "XLSX",
       "Charts",
-      "Offline"
+      "Offline",
+      "Android"
     ],
     "size": "276 KB",
-    "platform": "Windows, macOS & Linux (opens in Chrome or Edge)",
+    "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "SheetStudio-Excel-Pro-Windows.zip",
     "sha256": "db9d03b7dd3d629ab067bdea3f6c0a15f3ecef7540bad6061ffce6a90608e8f5",
     "tag": "sheetstudio-excel-pro-v1.0.0",
     "released": true,
-    "runOnline": "",
+    "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/sheetstudio-excel-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/sheetstudio-excel-pro",
     "downloads": [
       {
@@ -166,14 +168,15 @@
       "Presentations",
       "PPTX",
       "Outline",
-      "Offline"
+      "Offline",
+      "Android"
     ],
     "size": "147 KB",
-    "platform": "Windows, macOS & Linux (opens in Chrome or Edge)",
+    "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "SlideStudio-PowerPoint-Pro-Windows.zip",
     "sha256": "2de5b6af3e27d03dfa9ff1f8e9391fac0298467d1f97bcf25dfbe1629101d758",
     "released": true,
-    "runOnline": "",
+    "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/slidestudio-powerpoint-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/slidestudio-powerpoint-pro",
     "tag": "slidestudio-powerpoint-pro-v1.0.0",
     "downloads": [
@@ -218,16 +221,17 @@
       "PDF",
       "Editor",
       "Digital signatures",
-      "Offline"
+      "Offline",
+      "Android"
     ],
-    "size": "121 KB",
-    "platform": "Windows, macOS & Linux (opens in Chrome or Edge)",
+    "size": "123 KB",
+    "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "PDFStudio-Acrobat-Pro-Windows.zip",
-    "sha256": "e6d9a27096a609638ad128ec104e0d82fc4bf5eea74b8ff37d81d0c1a941d998",
+    "sha256": "d6df11b4183008351830bffac92bfa8dd15600707e8faca0537ddd3b99e536c9",
     "released": true,
-    "runOnline": "",
+    "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/pdfstudio-acrobat-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/pdfstudio-acrobat-pro",
-    "tag": "pdfstudio-acrobat-pro-v1.0.1",
+    "tag": "pdfstudio-acrobat-pro-v1.0.2",
     "downloads": [
       {
         "os": "Windows",
@@ -235,9 +239,9 @@
         "name": "Windows",
         "badge": "Windows 10/11",
         "file": ".zip",
-        "size": "121 KB",
+        "size": "123 KB",
         "asset": "PDFStudio-Acrobat-Pro-Windows.zip",
-        "sha256": "e6d9a27096a609638ad128ec104e0d82fc4bf5eea74b8ff37d81d0c1a941d998"
+        "sha256": "d6df11b4183008351830bffac92bfa8dd15600707e8faca0537ddd3b99e536c9"
       },
       {
         "os": "macOS",
@@ -245,9 +249,9 @@
         "name": "macOS",
         "badge": "macOS 11+",
         "file": ".zip",
-        "size": "121 KB",
+        "size": "123 KB",
         "asset": "PDFStudio-Acrobat-Pro-macOS.zip",
-        "sha256": "e1ea737ce9156c2618c35c95044a586c2bfd3a16540111c61f79c8c359d39258"
+        "sha256": "9b39d4f2f309879620d3a2c5aa24582cec771697c353d41e0c2d3150c2094878"
       },
       {
         "os": "Linux",
@@ -255,9 +259,9 @@
         "name": "Linux",
         "badge": "Any distro",
         "file": ".tar.gz",
-        "size": "121 KB",
+        "size": "122 KB",
         "asset": "PDFStudio-Acrobat-Pro-Linux.tar.gz",
-        "sha256": "eb587c83c1265617205941232d4915506c7baf474a4d74c0d1f762f19cf2cc6e"
+        "sha256": "2e1693b474f91405772255499a04dce88456c51e07ddc577975aada808b4721d"
       }
     ]
   },

@@ -84,6 +84,8 @@ export class App {
     this.bindPointer();
     this.obs = new IntersectionObserver((ents) => { for (const en of ents) { const v = this.views[+en.target.dataset.i]; if (!v) continue; v.visible = en.isIntersecting; if (en.isIntersecting) this.queue(v.i); } }, { root: this.view, rootMargin: '600px 0px' });
     this.updateCtx();
+    this.app.dataset.tool = this.tool;
+    this.app.dataset.sub = this.sub[this.tool] || '';
     recovery.offer(this);
   }
   // ---------------------------------------------------------------- open / save
@@ -395,6 +397,8 @@ export class App {
   // ---------------------------------------------------------------- tools
   setTool(t) {
     this.tool = t;
+    this.app.dataset.tool = t;
+    this.app.dataset.sub = this.sub[t] || '';
     document.querySelectorAll('.tb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
     this.view.classList.toggle('hand', t === 'hand');
     this.view.classList.toggle('cross', ['draw', 'note', 'redact', 'sign'].includes(t) || (t === 'text' && this.sub.text !== 'edit'));
@@ -404,7 +408,11 @@ export class App {
     if (t === 'redact') this.showRedactMarks();
     if (t === 'sign' && !this.signature) this.run('create-signature');
   }
-  updateCtx() { this.ctxBuilder && this.ctxBuilder(this); }
+  updateCtx() {
+    this.app.dataset.tool = this.tool;
+    this.app.dataset.sub = this.sub[this.tool] || '';
+    this.ctxBuilder && this.ctxBuilder(this);
+  }
   key(e) {
     const tag = document.activeElement?.tagName;
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
@@ -438,41 +446,85 @@ export class App {
   pageAt(e) { const el = e.target.closest && e.target.closest('.pg'); return el ? +el.dataset.i : -1; }
   bindPointer() {
     const view = this.view;
-    let drag = null;
+    let drag = null, dragId = null, pinch = null;
+    const pts = new Map();
+    const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+    const cancelDrag = () => {
+      if (!drag) return;
+      view.classList.remove('drag');
+      const d = drag; drag = null; dragId = null;
+      d.cancel && d.cancel();
+    };
+    const endPinch = () => {
+      if (!pinch) return;
+      const p = pinch; pinch = null;
+      this.app.classList.remove('pinching');
+      this.pagesEl.style.transform = '';
+      if (Math.abs(p.scale - 1) > 0.02) this.setZoom(p.z0 * p.scale);
+      else $('#zv').textContent = Math.round(this.zoom * 100) + '%';
+    };
     view.addEventListener('pointerdown', async (e) => {
       if (e.button !== 0 || !this.doc) return;
-      if (e.target.closest('.fw,.pop,.edit-ta')) return;
+      if (e.target.closest('.fw,.pop,.edit-ta,.edit-act')) return;
+      if (e.pointerType === 'touch') {
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 2) {
+          cancelDrag();
+          this.app.classList.add('pinching');
+          pinch = { d0: dist(), z0: this.zoom, scale: 1 };
+          return;
+        }
+        if (pts.size > 2) return;
+      }
       const i = this.pageAt(e);
       if (this.tool === 'hand' || (i < 0 && this.tool === 'select')) {
-        drag = { kind: 'pan', x: e.clientX, y: e.clientY, sl: view.scrollLeft, st: view.scrollTop }; view.classList.add('drag'); view.setPointerCapture(e.pointerId); return;
+        if (e.pointerType === 'touch') return; // let Android native touch scrolling pan with momentum
+        drag = { kind: 'pan', x: e.clientX, y: e.clientY, sl: view.scrollLeft, st: view.scrollTop }; dragId = e.pointerId; view.classList.add('drag'); try { view.setPointerCapture(e.pointerId); } catch {} return;
       }
       if (i < 0) return;
       if (i !== this.cur) this.setCur(i);
       const [x, y] = this.toUser(i, e.clientX, e.clientY);
       const handle = e.target.dataset && e.target.dataset.h;
-      drag = await this.toolDown(i, x, y, e, handle);
-      if (drag) view.setPointerCapture(e.pointerId);
+      const captured = await this.toolDown(i, x, y, e, handle);
+      if (pinch || (e.pointerType === 'touch' && !pts.has(e.pointerId))) { captured?.cancel?.(); return; }
+      drag = captured;
+      if (drag) { dragId = e.pointerId; try { view.setPointerCapture(e.pointerId); } catch {} }
     });
     view.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (e.pointerType === 'touch' && pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size >= 2) {
+        pinch.scale = Math.max(0.25, Math.min(4, dist() / pinch.d0));
+        this.pagesEl.style.transform = `scale(${pinch.scale})`;
+        $('#zv').textContent = Math.round(pinch.z0 * pinch.scale * 100) + '%';
+        return;
+      }
+      if (!drag || (dragId !== null && e.pointerId !== dragId)) return;
       if (drag.kind === 'pan') { view.scrollLeft = drag.sl - (e.clientX - drag.x); view.scrollTop = drag.st - (e.clientY - drag.y); return; }
       const [x, y] = this.toUser(drag.page, e.clientX, e.clientY);
       drag.move && drag.move(x, y, e);
     });
     const up = (e) => {
-      if (!drag) return;
+      if (e.pointerType === 'touch') pts.delete(e.pointerId);
+      if (pinch && pts.size < 2) endPinch();
+      if (!drag || (dragId !== null && e.pointerId !== dragId)) return;
       view.classList.remove('drag');
-      const d = drag; drag = null;
+      const d = drag; drag = null; dragId = null;
+      try { view.releasePointerCapture(e.pointerId); } catch {}
       if (d.kind === 'pan') return;
       const [x, y] = this.toUser(d.page, e.clientX, e.clientY);
       d.up && d.up(x, y, e);
     };
+    const cancel = (e) => {
+      if (e.pointerType === 'touch') pts.delete(e.pointerId);
+      if (pinch && pts.size < 2) endPinch();
+      if (drag && (dragId === null || e.pointerId === dragId)) cancelDrag();
+    };
     view.addEventListener('pointerup', up);
-    view.addEventListener('pointercancel', up);
+    view.addEventListener('pointercancel', cancel);
     view.addEventListener('dblclick', (e) => { const i = this.pageAt(e); if (i >= 0 && this.doc) { const [x, y] = this.toUser(i, e.clientX, e.clientY); this.dbl(i, x, y, e); } });
     view.addEventListener('contextmenu', (e) => { if (this.selAnnot || this.sel) { e.preventDefault(); this.contextMenu(e); } });
   }
-  annotAt(i, x, y) {
+  annotAt(i, x, y, padPx = 3) {
     const page = this.doc.pages[i];
     const list = page.annots.slice().reverse();
     for (const r of list) {
@@ -481,20 +533,22 @@ export class App {
       const type = this.doc.get(d.get('Subtype'))?.n;
       if (type === 'Popup' || (type === 'Widget' && this.formMode)) continue;
       const R = normRect((this.doc.get(d.get('Rect')) || [0, 0, 0, 0]).map((v) => +this.doc.get(v)));
-      const pad = 3 / this.scale();
+      const pad = padPx / this.scale();
       if (x >= R[0] - pad && x <= R[2] + pad && y >= R[1] - pad && y <= R[3] + pad) return { page: i, ref: r, rect: R, type, dict: d };
     }
     return null;
   }
   rubber(i, x0, y0, cls = 'rubber') {
     const el = this.box(i, [x0, y0, x0, y0], cls);
-    return (x, y) => { const c = this.cssRect(i, [x0, y0, x, y]); Object.assign(el.style, { left: c[0] + 'px', top: c[1] + 'px', width: c[2] - c[0] + 'px', height: c[3] - c[1] + 'px' }); return el; };
+    const fn = (x, y) => { const c = this.cssRect(i, [x0, y0, x, y]); Object.assign(el.style, { left: c[0] + 'px', top: c[1] + 'px', width: c[2] - c[0] + 'px', height: c[3] - c[1] + 'px' }); return el; };
+    fn.cancel = () => el.remove();
+    return fn;
   }
   async toolDown(i, x, y, e, handle) {
-    const t = this.tool;
+    const t = this.tool, touch = e?.pointerType === 'touch';
     if (t === 'select') {
       if (handle && (this.selAnnot || this.selObj)) return this.resizeDrag(i, handle, x, y);
-      const a = this.annotAt(i, x, y);
+      const a = this.annotAt(i, x, y, touch ? 10 : 3);
       if (a) {
         this.sel = null; this.selObj = null; this.selAnnot = a; this.drawOverlay(); this.updateCtx();
         if (a.type === 'Link' && !e.altKey) { this.followLink(a.dict); this.selAnnot = null; this.drawOverlay(); return null; }
@@ -506,7 +560,7 @@ export class App {
       if (n.k >= 0 && n.d < 12) {
         this.sel = { page: i, a: n.k, b: n.k, active: true };
         this.drawOverlay();
-        return { page: i, move: (x2, y2) => { const m = this.nearestChar(tx, x2, y2); if (m.k >= 0) { this.sel.b = m.k; this.drawOverlay(); } }, up: () => { this.sel.active = false; if (this.sel.a === this.sel.b && n.d > 4) this.sel = null; this.drawOverlay(); this.updateCtx(); } };
+        return { page: i, move: (x2, y2) => { const m = this.nearestChar(tx, x2, y2); if (m.k >= 0) { this.sel.b = m.k; this.drawOverlay(); } }, up: () => { this.sel.active = false; if (this.sel.a === this.sel.b && (touch || n.d > 4)) this.sel = null; this.drawOverlay(); this.updateCtx(); }, cancel: () => { this.sel = null; this.drawOverlay(); } };
       }
       // content objects (images / vector paths) can be picked
       const objs = await this.objects(i);
@@ -514,6 +568,7 @@ export class App {
       this.sel = null;
       if (hit) { this.selObj = { ...hit, page: i }; this.drawOverlay(); this.updateCtx(); return this.moveDrag(i, x, y); }
       this.drawOverlay(); this.updateCtx();
+      if (touch) return null;
       return { kind: 'pan', x: e.clientX, y: e.clientY, sl: this.view.scrollLeft, st: this.view.scrollTop };
     }
     if (t === 'markup') {
@@ -522,11 +577,11 @@ export class App {
       if (n.k >= 0 && n.d < 14) {
         this.sel = { page: i, a: n.k, b: n.k };
         this.drawOverlay();
-        return { page: i, move: (x2, y2) => { const m = this.nearestChar(tx, x2, y2); if (m.k >= 0) { this.sel.b = m.k; this.drawOverlay(); } }, up: () => this.markupSelection(this.sub.markup) };
+        return { page: i, move: (x2, y2) => { const m = this.nearestChar(tx, x2, y2); if (m.k >= 0) { this.sel.b = m.k; this.drawOverlay(); } }, up: () => this.markupSelection(this.sub.markup), cancel: () => { this.sel = null; this.drawOverlay(); } };
       }
       // no text here (e.g. scanned page): area highlight
       const rb = this.rubber(i, x, y);
-      return { page: i, move: (x2, y2) => rb(x2, y2), up: (x2, y2) => { rb(x2, y2).remove(); const r = normRect([x, y, x2, y2]); if (r[2] - r[0] > 3 && r[3] - r[1] > 3) this.addAnnot(i, { type: this.sub.markup, rect: r, quads: [r[0], r[3], r[2], r[3], r[0], r[1], r[2], r[1]], color: rgb01(this.st.color.markup) }); } };
+      return { page: i, move: (x2, y2) => rb(x2, y2), up: (x2, y2) => { rb(x2, y2).remove(); const r = normRect([x, y, x2, y2]); if (r[2] - r[0] > 3 && r[3] - r[1] > 3) this.addAnnot(i, { type: this.sub.markup, rect: r, quads: [r[0], r[3], r[2], r[3], r[0], r[1], r[2], r[1]], color: rgb01(this.st.color.markup) }); }, cancel: rb.cancel };
     }
     if (t === 'note') {
       if (this.sub.note === 'Stamp') {
@@ -542,11 +597,11 @@ export class App {
     if (t === 'text') {
       if (this.sub.text === 'edit') {
         document.querySelectorAll('.edit-ta').forEach((el) => el.blur());
-        e.preventDefault();
-        return { page: i, up: (ux, uy) => this.editTextAt(i, ux, uy) };
+        if (!touch) e.preventDefault();
+        return { page: i, up: (ux, uy, ue) => this.editTextAt(i, ux, uy, ue) };
       }
       const rb = this.rubber(i, x, y);
-      return { page: i, move: (x2, y2) => rb(x2, y2), up: (x2, y2) => { rb(x2, y2).remove(); let r = normRect([x, y, x2, y2]); if (r[2] - r[0] < 20) r = [x, y - this.st.fontSize * 1.6, x + 220, y]; this.textBox(i, r); } };
+      return { page: i, move: (x2, y2) => rb(x2, y2), up: (x2, y2) => { rb(x2, y2).remove(); let r = normRect([x, y, x2, y2]); if (r[2] - r[0] < 20) r = [x, y - this.st.fontSize * 1.6, x + 220, y]; this.textBox(i, r); }, cancel: rb.cancel };
     }
     if (t === 'sign') {
       if (!this.signature) { this.run('create-signature'); return null; }
@@ -559,10 +614,10 @@ export class App {
       const n = this.nearestChar(tx, x, y);
       if (this.sub.redact === 'text' && n.k >= 0 && n.d < 10) {
         this.sel = { page: i, a: n.k, b: n.k }; this.drawOverlay();
-        return { page: i, move: (x2, y2) => { const m = this.nearestChar(tx, x2, y2); if (m.k >= 0) { this.sel.b = m.k; this.drawOverlay(); } }, up: () => this.markupSelection('Redact') };
+        return { page: i, move: (x2, y2) => { const m = this.nearestChar(tx, x2, y2); if (m.k >= 0) { this.sel.b = m.k; this.drawOverlay(); } }, up: () => this.markupSelection('Redact'), cancel: () => { this.sel = null; this.drawOverlay(); } };
       }
       const rb = this.rubber(i, x, y, 'redmark');
-      return { page: i, move: (x2, y2) => rb(x2, y2), up: (x2, y2) => { rb(x2, y2).remove(); const r = normRect([x, y, x2, y2]); if (r[2] - r[0] > 2 && r[3] - r[1] > 2) this.addAnnot(i, { type: 'Redact', rect: r }); } };
+      return { page: i, move: (x2, y2) => rb(x2, y2), up: (x2, y2) => { rb(x2, y2).remove(); const r = normRect([x, y, x2, y2]); if (r[2] - r[0] > 2 && r[3] - r[1] > 2) this.addAnnot(i, { type: 'Redact', rect: r }); }, cancel: rb.cancel };
     }
     return null;
   }
@@ -679,6 +734,7 @@ export class App {
           const ref = await this.addAnnot(i, { type: 'Ink', rect: [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad], ink: [pts], color: col, width: w });
           this.lastInk = { page: i, ref, t: Date.now() };
         },
+        cancel: () => svg.remove(),
       };
     }
     if (sub === 'Polygon') {
@@ -702,6 +758,7 @@ export class App {
         if (sub === 'Line' || sub === 'Arrow') this.addAnnot(i, { type: 'Line', rect: [r[0] - pad * 3, r[1] - pad * 3, r[2] + pad * 3, r[3] + pad * 3], line: [x, y, x2, y2], arrow: sub === 'Arrow', color: col, width: w });
         else this.addAnnot(i, { type: sub === 'Ellipse' ? 'Circle' : 'Square', rect: r, color: col, width: w, fill: this.st.fill ? rgb01(this.st.fill) : undefined });
       },
+      cancel: rb.cancel,
     };
   }
   async dbl(i, x, y) {
@@ -775,9 +832,20 @@ export class App {
     };
     ta.addEventListener('input', fit);
     let done = false;
+    const bar = h('div', { class: 'edit-act', onpointerdown: (e) => e.preventDefault() },
+      h('button', { type: 'button', title: 'Cancel', 'aria-label': 'Cancel', onclick: () => finish(false) }, '✕'),
+      h('button', { type: 'button', class: 'ok', title: 'Apply', 'aria-label': 'Apply', onclick: () => finish(true) }, '✓'));
+    const placeBar = () => {
+      const top = parseFloat(ta.style.top), hgt = parseFloat(ta.style.height);
+      bar.style.left = Math.max(0, Math.min(v.el.clientWidth - 76, parseFloat(ta.style.left))) + 'px';
+      bar.style.top = (top + hgt + 34 < v.el.clientHeight ? top + hgt + 4 : Math.max(0, top - 34)) + 'px';
+    };
+    const fitAll = () => { fit(); placeBar(); };
+    ta.removeEventListener('input', fit);
+    ta.addEventListener('input', fitAll);
     const finish = async (ok) => {
       if (done) return; done = true;
-      const val = ta.value; const rr = ta.getBoundingClientRect(); ta.remove();
+      const val = ta.value; const rr = ta.getBoundingClientRect(); ta.remove(); bar.remove();
       if (!ok) return onDone && onDone(null);
       if (onDone) return onDone(val);
       if (!val.trim()) return;
@@ -791,16 +859,18 @@ export class App {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (opts.singleLine && !e.shiftKey))) { e.preventDefault(); finish(true); }
     });
     ta.addEventListener('blur', () => finish(true));
-    v.ov.append(ta);
-    fit();
-    setTimeout(() => ta.focus());
+    v.ov.append(ta, bar);
+    fitAll();
+    ta.focus();
+    setTimeout(() => { if (!done && document.activeElement !== ta) ta.focus(); });
   }
-  async editTextAt(i, x, y) {
+  async editTextAt(i, x, y, e) {
     if (this._pendingEdit) await this._pendingEdit;
     const { textRuns, replaceRun } = await import('./objects.js');
     const t = await this.textNow(i);
     const runs = textRuns(t.chars);
-    const hits = runs.filter((r) => x >= r.b[0] - 4 && x <= r.b[2] + 4 && y >= r.b[1] - 4 && y <= r.b[3] + 4);
+    const pad = e?.pointerType === 'touch' ? 8 : 4;
+    const hits = runs.filter((r) => x >= r.b[0] - pad && x <= r.b[2] + pad && y >= r.b[1] - pad && y <= r.b[3] + pad);
     const run = hits.sort((a, b) => Math.abs((a.b[1] + a.b[3]) / 2 - y) - Math.abs((b.b[1] + b.b[3]) / 2 - y))[0];
     if (!run) {
       const nested = t.chars.some((c) => c.lvl > 0 && x >= c.b[0] - 4 && x <= c.b[2] + 4 && y >= c.b[1] - 4 && y <= c.b[3] + 4);

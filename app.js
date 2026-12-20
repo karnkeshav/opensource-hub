@@ -127,15 +127,34 @@
 
       // System detection for platform recommendation
       var ua = navigator.userAgent || "";
-      var detectedOS = "Windows";
-      if (/Macintosh|Mac OS X/i.test(ua)) detectedOS = "macOS";
-      else if (/Linux/i.test(ua) && !/Android/i.test(ua)) detectedOS = "Linux";
+      var isAndroid = /Android/i.test(ua);
+      var detectedOS = isAndroid ? "Android" : "Windows";
+      if (!isAndroid && /Macintosh|Mac OS X/i.test(ua)) detectedOS = "macOS";
+      else if (!isAndroid && /Linux/i.test(ua)) detectedOS = "Linux";
 
       var rel = /^[\w.-]+$/.test(a.tag || "") ? "download/" + a.tag : "latest/download";
 
       if (a.downloads && Array.isArray(a.downloads) && a.downloads.length) {
-        // Multi-platform download button cluster (Windows, macOS, Linux)
+        // Multi-platform download button cluster (Android/Web, Windows, macOS, Linux)
         var dlGroup = el("div", "platform-dl-group");
+        var makeAndroidBtn = function () {
+          var abtn = el("a", "btn btn-platform-dl btn-android-launch" + (isAndroid ? " is-detected" : ""));
+          abtn.href = a.runOnline;
+          abtn.rel = "noopener";
+          abtn.setAttribute("title", "Open " + a.name + " directly on Android Chrome/Edge (works offline)");
+          abtn.addEventListener("click", function () { logDownload((a.id || a.name) + "-Android"); });
+          var aicon = el("span", "pdl-icon", "📱");
+          var ainfo = el("span", "pdl-info");
+          var aname = el("span", "pdl-name", "Android / Mobile Web");
+          aname.appendChild(el("span", "pdl-detected-badge", isAndroid ? "Your OS" : "No Install"));
+          ainfo.appendChild(aname);
+          ainfo.appendChild(el("span", "pdl-sub", "Chrome / Edge • Works offline • " + (a.size || "Web App")));
+          abtn.appendChild(aicon);
+          abtn.appendChild(ainfo);
+          abtn.appendChild(el("span", "pdl-arrow", "↗"));
+          return abtn;
+        };
+        if (isAndroid && a.runOnline && /^https:\/\//.test(a.runOnline)) dlGroup.appendChild(makeAndroidBtn());
         a.downloads.forEach(function (d) {
           var btn = el("a", "btn btn-platform-dl" + (d.os === detectedOS ? " is-detected" : ""));
           btn.href = "https://github.com/" + repo + "/releases/" + rel + "/" + encodeURIComponent(d.asset);
@@ -164,8 +183,8 @@
         card.appendChild(dlGroup);
 
         var actions = el("div", "app-actions app-actions-secondary");
-        if (a.runOnline && /^https:\/\//.test(a.runOnline)) {
-          var run = el("a", "btn btn-ghost", "Run online");
+        if (!isAndroid && a.runOnline && /^https:\/\//.test(a.runOnline)) {
+          var run = el("a", "btn btn-ghost", "Run online / Android");
           run.href = a.runOnline; run.rel = "noopener";
           actions.appendChild(run);
         }
@@ -364,4 +383,8 @@
     }
     btn.disabled = false;
   });
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  }
 })();

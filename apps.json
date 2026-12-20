@@ -16,7 +16,7 @@
     "asset": "DocStudio-Word-Pro-Windows.zip",
     "sha256": "b56a6a7fd88af0eb8caa3db67be90d61438940bf384a8a38e3e27748a0023605",
     "released": true,
-    "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/docstudio-word-pro/",
+    "runOnline": "./apps-web/docstudio-word-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/docstudio-word-pro",
     "tag": "docstudio-word-pro-v1.0.1",
     "downloads": [
@@ -70,7 +70,7 @@
     "sha256": "79d5e436bad225c04cf76f5aeb9652cd927958e5b889b80a12355c5e8c6080da",
     "tag": "sheetstudio-excel-pro-v1.0.1",
     "released": true,
-    "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/sheetstudio-excel-pro/",
+    "runOnline": "./apps-web/sheetstudio-excel-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/sheetstudio-excel-pro",
     "downloads": [
       {
@@ -176,7 +176,7 @@
     "asset": "SlideStudio-PowerPoint-Pro-Windows.zip",
     "sha256": "a34b5300a14bac6eb1652ba03203aa7491cb99c075ee9a07c7ca44e8fff373b2",
     "released": true,
-    "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/slidestudio-powerpoint-pro/",
+    "runOnline": "./apps-web/slidestudio-powerpoint-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/slidestudio-powerpoint-pro",
     "tag": "slidestudio-powerpoint-pro-v1.0.1",
     "downloads": [
@@ -229,7 +229,7 @@
     "asset": "PDFStudio-Acrobat-Pro-Windows.zip",
     "sha256": "b93b972dfb99c35d3f665e66f0a6056ffa316086f0f64f2834cfe257871d1283",
     "released": true,
-    "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/pdfstudio-acrobat-pro/",
+    "runOnline": "./apps-web/pdfstudio-acrobat-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/pdfstudio-acrobat-pro",
     "tag": "pdfstudio-acrobat-pro-v1.0.2",
     "downloads": [

@@ -63,7 +63,7 @@
 
   // ---- Download counts from GitHub Releases (sum of asset download_count by file name) ----
   function loadCounts() {
-    if (!repo) return Promise.resolve(null);
+    if (!repo || cfg.privateRepo) return Promise.resolve(null);
     try {
       var cached = JSON.parse(sessionStorage.getItem("hub-counts") || "null");
       if (cached && Date.now() - cached.t < 10 * 60 * 1000) return Promise.resolve(cached.v);
@@ -133,8 +133,15 @@
       else if (!isAndroid && /Linux/i.test(ua)) detectedOS = "Linux";
 
       var rel = /^[\w.-]+$/.test(a.tag || "") ? "download/" + a.tag : "latest/download";
+      var tagDir = /^[\w.-]+$/.test(a.tag || "") ? a.tag : "";
+      var isWebUrl = function (u) { return typeof u === "string" && /^(\.\/|https:\/\/)/.test(u); };
+      var assetHref = function (assetName) {
+        if (cfg.localDownloads && tagDir) return "./downloads/" + encodeURIComponent(tagDir) + "/" + encodeURIComponent(assetName);
+        if (repo) return "https://github.com/" + repo + "/releases/" + rel + "/" + encodeURIComponent(assetName);
+        return "#";
+      };
 
-      if (a.downloads && Array.isArray(a.downloads) && a.downloads.length) {
+      if (a.released !== false && a.downloads && Array.isArray(a.downloads) && a.downloads.length) {
         // Multi-platform download button cluster (Android/Web, Windows, macOS, Linux)
         var dlGroup = el("div", "platform-dl-group");
         var makeAndroidBtn = function () {
@@ -154,10 +161,10 @@
           abtn.appendChild(el("span", "pdl-arrow", "↗"));
           return abtn;
         };
-        if (isAndroid && a.runOnline && /^https:\/\//.test(a.runOnline)) dlGroup.appendChild(makeAndroidBtn());
+        if (isAndroid && isWebUrl(a.runOnline)) dlGroup.appendChild(makeAndroidBtn());
         a.downloads.forEach(function (d) {
           var btn = el("a", "btn btn-platform-dl" + (d.os === detectedOS ? " is-detected" : ""));
-          btn.href = "https://github.com/" + repo + "/releases/" + rel + "/" + encodeURIComponent(d.asset);
+          btn.href = assetHref(d.asset);
           btn.rel = "noopener";
           btn.setAttribute("title", "Download " + a.name + " for " + d.name + " (" + d.size + ")");
           btn.addEventListener("click", function () { logDownload((a.id || a.name) + "-" + d.os); });
@@ -183,7 +190,7 @@
         card.appendChild(dlGroup);
 
         var actions = el("div", "app-actions app-actions-secondary");
-        if (!isAndroid && a.runOnline && /^https:\/\//.test(a.runOnline)) {
+        if (!isAndroid && isWebUrl(a.runOnline)) {
           var run = el("a", "btn btn-ghost", "Run online / Android");
           run.href = a.runOnline; run.rel = "noopener";
           actions.appendChild(run);
@@ -193,9 +200,9 @@
         // Standard single-asset download action
         var actions = el("div", "app-actions");
         var dl;
-        if (repo && a.asset && a.released) {
+        if ((repo || cfg.localDownloads) && a.asset && a.released) {
           dl = el("a", "btn btn-primary", "Download");
-          dl.href = "https://github.com/" + repo + "/releases/" + rel + "/" + encodeURIComponent(a.asset);
+          dl.href = assetHref(a.asset);
           dl.rel = "noopener";
           dl.addEventListener("click", function () { logDownload(a.id || a.name); });
         } else {
@@ -203,7 +210,7 @@
           dl.type = "button"; dl.disabled = true; dl.setAttribute("aria-disabled", "true");
         }
         actions.appendChild(dl);
-        if (a.runOnline && /^https:\/\//.test(a.runOnline)) {
+        if (isWebUrl(a.runOnline)) {
           var run = el("a", "btn btn-ghost", "Run online");
           run.href = a.runOnline; run.rel = "noopener";
           actions.appendChild(run);
@@ -311,7 +318,14 @@
 
   // ---- Footer ----
   document.getElementById("year").textContent = String(new Date().getFullYear());
-  if (repo) document.getElementById("repo-link").href = "https://github.com/" + repo;
+  var repoLinkEl = document.getElementById("repo-link");
+  if (repoLinkEl) {
+    if (cfg.privateRepo || !repo) {
+      repoLinkEl.style.display = "none";
+    } else {
+      repoLinkEl.href = "https://github.com/" + repo;
+    }
+  }
 
   // ---- Request form ----
   var form = document.getElementById("request-form");
@@ -371,7 +385,7 @@
       return;
     }
 
-    if (repo) {
+    if (repo && !cfg.privateRepo) {
       var body = "**What should it do?**\n" + data.app + "\n\n**Details**\n" + (data.details || "_none_");
       var url = "https://github.com/" + repo + "/issues/new?labels=app-request&title=" +
         encodeURIComponent("App request: " + data.app.slice(0, 70)) + "&body=" + encodeURIComponent(body);

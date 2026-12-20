@@ -6,7 +6,7 @@ It is **not** a replacement for Adobe Acrobat Pro. It is a small, fast tool for 
 
 ## What it lacks compared with Acrobat
 
-- **OCR is not available.** The command exists but only shows a message; a recognition engine would not fit in a one-file app. Scanned pages cannot be searched or selected.
+- **OCR is lightweight, not neural.** Offline OCR (`Images to PDF` and `Tools > Recognize text`) works on clean printed documents, receipts, and screenshots (standard Latin/ASCII), rather than skewed scans, handwriting, or complex scripts.
 - **Digital signatures are RSA only.** Signing uses detached CMS (`adbe.pkcs7.detached`, SHA-256). ECDSA keys, timestamps (RFC 3161), long-term validation and certificate-based encryption are not supported. Verification checks the signature and whether the file changed, but **does not check certificate chains against a trusted root**, so it cannot say who a signer really is. A self-signed certificate proves integrity, not identity.
 - **Signed files were checked with this app's own verifier only.** They have not been opened in desktop Acrobat or checked with OpenSSL. Interoperability is unverified.
 - **PKCS#12 import handles modern files only** (PBES2 with AES, the openssl 3 default). Older `.p12` files that use 3DES/RC2 must be converted to PEM first. Passphrase-protected PEM keys are not supported.

@@ -39,7 +39,8 @@ export class App {
     const tb = $('#tools');
     for (const [id, label, ic, key] of TOOLS) tb.append(h('button', { class: 'tb', type: 'button', 'data-t': id, 'aria-pressed': String(id === this.tool), title: `${label} (${key})`, 'aria-label': label, onclick: () => this.setTool(id) }, icon(ic), h('span', { class: 'tl' }, label)));
     const ib = (id, ic, fn) => { const b = $(id); b.append(icon(ic)); b.addEventListener('click', fn); };
-    ib('#b-side', 'side', () => this.toggleSide()); ib('#b-find', 'find', () => this.openFind()); ib('#b-org', 'org', () => this.toggleOrganizer());
+    ib('#b-side', 'side', () => this.toggleSide()); ib('#b-top-open', 'open', () => this.openDialog()); ib('#b-top-new', 'newdoc', () => this.newBlank()); ib('#b-close', 'close', () => this.closeDoc());
+    ib('#b-find', 'find', () => this.openFind()); ib('#b-org', 'org', () => this.toggleOrganizer());
     ib('#b-save', 'save', () => this.save()); ib('#b-theme', 'theme', () => this.toggleTheme());
     $('.ci').append(icon('cmd', 16)); $('#b-cmd').addEventListener('click', () => this.palette());
     ib('#p-prev', 'prev', () => this.goto(this.cur - 1)); ib('#p-next', 'next', () => this.goto(this.cur + 1));
@@ -125,7 +126,33 @@ export class App {
     if (meta.Title) $('#fname').title = meta.Title;
     this.organizer && this.renderOrganizer();
   }
-  newBlank() { const d = newDoc(); d.edit('blank', () => addPage(d)); d.dirty = false; this.setDoc(d, 'Untitled.pdf'); }
+  async newBlank() {
+    if (this._pendingEdit) await this._pendingEdit;
+    if (this.doc && this.doc.dirty && !(await confirmDlg('Discard changes?', `"${this.name}" has unsaved changes. Start a blank PDF anyway?`, 'Discard and create'))) return;
+    const d = newDoc(); d.edit('blank', () => addPage(d)); d.dirty = false; this.setDoc(d, 'Untitled.pdf');
+  }
+  async closeDoc() {
+    if (!this.doc) return;
+    if (this._pendingEdit) await this._pendingEdit;
+    if (this.doc.dirty && !(await confirmDlg('Close PDF?', `"${this.name}" has unsaved changes. Close without saving?`, 'Close without saving'))) return;
+    this.obs?.disconnect();
+    for (const v of this.views) { v.abort?.abort(); if (v.cv) { v.cv.width = 0; v.cv.remove(); } }
+    this.views = []; this.pagesEl.innerHTML = ''; this.renderQ = [];
+    this.texts.clear(); this.objsCache.clear();
+    this.doc = null; this.name = ''; this.file = null; this.handle = null; this.password = undefined;
+    this.sel = null; this.selAnnot = null; this.selObj = null; this.hits = []; this.hitIdx = -1;
+    this.searchCache = null; this.fieldsCache = null; this.thumbsBuilt = false;
+    if (this.organizer) { this.organizer = false; $('#org').hidden = true; $('#org').innerHTML = ''; $('#pages').hidden = false; $('#b-org').setAttribute('aria-pressed', 'false'); }
+    this.closeFind();
+    $('#spanel').innerHTML = '';
+    $('#fname').textContent = ''; $('#fname').title = '';
+    $('#dirty').classList.remove('on');
+    $('#pnum').value = '1'; $('#pcount').textContent = '/ 0';
+    this.msg('');
+    document.title = 'PDFStudio Acrobat Pro';
+    this.app.classList.add('empty');
+    this.setTool('select');
+  }
   isSigned() {
     const af = this.doc && this.doc.get(this.doc.catalog.get('AcroForm'));
     if (!(af instanceof Dict)) return false;
@@ -168,9 +195,13 @@ export class App {
   async edit(label, fn, pages) {
     if (!this.doc) return;
     let r;
-    try { r = await this.doc.edit(label, fn); } catch (e) { toast(e.message || String(e), 6000); console.error(e); return; }
-    this.refresh(pages);
-    return r;
+    const p = (async () => {
+      try { r = await this.doc.edit(label, fn); } catch (e) { toast(e.message || String(e), 6000); console.error(e); return; }
+      this.refresh(pages);
+      return r;
+    })();
+    this._pendingEdit = p;
+    try { return await p; } finally { if (this._pendingEdit === p) this._pendingEdit = null; }
   }
   onChange(label) {
     this.markDirty();
@@ -509,7 +540,11 @@ export class App {
     }
     if (t === 'draw') return this.drawTool(i, x, y, e);
     if (t === 'text') {
-      if (this.sub.text === 'edit') return this.editTextAt(i, x, y);
+      if (this.sub.text === 'edit') {
+        document.querySelectorAll('.edit-ta').forEach((el) => el.blur());
+        e.preventDefault();
+        return { page: i, up: (ux, uy) => this.editTextAt(i, ux, uy) };
+      }
       const rb = this.rubber(i, x, y);
       return { page: i, move: (x2, y2) => rb(x2, y2), up: (x2, y2) => { rb(x2, y2).remove(); let r = normRect([x, y, x2, y2]); if (r[2] - r[0] < 20) r = [x, y - this.st.fontSize * 1.6, x + 220, y]; this.textBox(i, r); } };
     }
@@ -711,38 +746,81 @@ export class App {
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) saveIt(); if (e.key === 'Escape') { e.stopPropagation(); close(); } });
     v.ov.append(pop); ta.focus();
   }
-  textBox(i, r, init = '', onDone) {
-    const v = this.views[i], c = this.cssRect(i, r), fs = this.st.fontSize;
-    const ta = h('textarea', { class: 'edit-ta', 'aria-label': 'Type text', style: { left: c[0] + 'px', top: c[1] + 'px', width: Math.max(80, c[2] - c[0]) + 'px', height: Math.max(fs * 1.6 * this.scale(), c[3] - c[1]) + 'px', fontSize: fs * this.scale() + 'px', color: this.st.color.text } }, init);
+  textBox(i, r, init = '', onDone, opts = {}) {
+    const v = this.views[i], c = this.cssRect(i, r), fs = this.st.fontSize, sc = this.scale();
+    v.ov.querySelectorAll('.edit-ta').forEach((el) => el.blur());
+    const initW = Math.max(48, Math.ceil(c[2] - c[0]) + 8);
+    const initH = Math.max(Math.ceil(fs * 1.35 * sc), Math.ceil(c[3] - c[1]) + 4);
+    const ta = h('textarea', {
+      class: 'edit-ta', 'aria-label': 'Type text',
+      style: {
+        left: Math.max(0, c[0] - 2) + 'px',
+        top: Math.max(0, c[1] - 1) + 'px',
+        width: initW + 'px',
+        height: initH + 'px',
+        fontSize: fs * sc + 'px',
+        color: opts.color || this.st.color.text,
+        fontFamily: opts.fontFamily || 'Helvetica, Arial, sans-serif',
+        fontWeight: opts.fontWeight || 'normal',
+        fontStyle: opts.fontStyle || 'normal',
+        whiteSpace: opts.singleLine && !init.includes('\n') ? 'pre' : 'pre-wrap',
+      },
+    }, init);
+    const fit = () => {
+      if (ta.value.includes('\n')) ta.style.whiteSpace = 'pre-wrap';
+      ta.style.width = initW + 'px';
+      ta.style.height = initH + 'px';
+      ta.style.width = Math.max(initW, Math.min(v.el.clientWidth - parseFloat(ta.style.left) - 4, ta.scrollWidth + 8)) + 'px';
+      ta.style.height = Math.max(initH, ta.scrollHeight + 2) + 'px';
+    };
+    ta.addEventListener('input', fit);
     let done = false;
     const finish = async (ok) => {
       if (done) return; done = true;
       const val = ta.value; const rr = ta.getBoundingClientRect(); ta.remove();
-      if (!ok || !val.trim()) return onDone && onDone(null);
+      if (!ok) return onDone && onDone(null);
+      if (onDone) return onDone(val);
+      if (!val.trim()) return;
       const p0 = this.toUser(i, rr.left, rr.top), p1 = this.toUser(i, rr.right, rr.bottom);
       const R = normRect([...p0, ...p1]);
-      if (onDone) return onDone(val, R);
       if (this.sub.text === 'page') await this.edit('Add text', () => E.addText(this.doc, i, val, { x: R[0] + 2, y: R[3] - fs, size: fs, color: rgb01(this.st.color.text) }), [i]);
       else await this.addAnnot(i, { type: 'FreeText', rect: R, contents: val, fontSize: fs, textColor: rgb01(this.st.color.text) });
     };
-    ta.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); finish(false); } if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) finish(true); });
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (opts.singleLine && !e.shiftKey))) { e.preventDefault(); finish(true); }
+    });
     ta.addEventListener('blur', () => finish(true));
-    v.ov.append(ta); setTimeout(() => ta.focus());
+    v.ov.append(ta);
+    fit();
+    setTimeout(() => ta.focus());
   }
   async editTextAt(i, x, y) {
+    if (this._pendingEdit) await this._pendingEdit;
     const { textRuns, replaceRun } = await import('./objects.js');
     const t = await this.textNow(i);
     const runs = textRuns(t.chars);
-    const run = runs.find((r) => x >= r.b[0] - 2 && x <= r.b[2] + 2 && y >= r.b[1] - 2 && y <= r.b[3] + 2);
-    if (!run) { toast('Click on existing text to edit it'); return null; }
+    const hits = runs.filter((r) => x >= r.b[0] - 4 && x <= r.b[2] + 4 && y >= r.b[1] - 4 && y <= r.b[3] + 4);
+    const run = hits.sort((a, b) => Math.abs((a.b[1] + a.b[3]) / 2 - y) - Math.abs((b.b[1] + b.b[3]) / 2 - y))[0];
+    if (!run) {
+      const nested = t.chars.some((c) => c.lvl > 0 && x >= c.b[0] - 4 && x <= c.b[2] + 4 && y >= c.b[1] - 4 && y <= c.b[3] + 4);
+      toast(nested ? 'Text inside embedded graphics cannot be edited directly' : 'Click on existing text to edit it');
+      return null;
+    }
     const fs = run.fs;
     const saved = this.st.fontSize; this.st.fontSize = fs;
-    this.textBox(i, [run.b[0], run.b[1] - fs * 0.2, Math.max(run.b[2], run.b[0] + 60), run.b[3] + fs * 0.1], run.text, async (val) => {
+    const bn = String(run.font?.base || '').toLowerCase();
+    const fontFamily = /courier|mono/.test(bn) ? 'Courier, monospace' : /times|serif|georgia/.test(bn) ? 'Times New Roman, serif' : 'Helvetica, Arial, sans-serif';
+    const fontWeight = /bold|black|heavy|semibold|medi/.test(bn) ? 'bold' : 'normal';
+    const fontStyle = /italic|oblique/.test(bn) ? 'italic' : 'normal';
+    const rgb = run.c?.rgb;
+    const color = run.c?.tr === 3 ? '#000' : (Array.isArray(rgb) && rgb.length === 3 ? `rgb(${rgb.map((v) => Math.round(v * 255)).join(',')})` : '#000');
+    this.textBox(i, [run.b[0], run.b[1] - fs * 0.2, run.b[2], run.b[3] + fs * 0.12], run.text, async (val) => {
       this.st.fontSize = saved;
       if (val === null || val === run.text) return;
       const r = await this.edit('Edit text', () => replaceRun(this.doc, i, run, val, t), [i]);
-      if (r && r.fallback) toast('The embedded font lacks some characters; the text was re-set in Helvetica.');
-    });
+      if (r && r.fallback) toast('The embedded font lacks some characters; the text was re-set cleanly.');
+    }, { singleLine: true, fontFamily, fontWeight, fontStyle, color });
     return null;
   }
   async placeSignature(i, r) {

@@ -35,6 +35,7 @@ const ICONS = {
   prev: 'M12 5l-5 5 5 5', next: 'M8 5l5 5-5 5', up: 'M5 12l5-5 5 5', down: 'M5 8l5 5 5-5', close: 'M5 5l10 10M15 5L5 15', plus: 'M10 4v12M4 10h12', minus: 'M4 10h12', trash: 'M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11',
   rotate: 'M15 9a5.5 5.5 0 10-1.6 4.9M15 4v5h-5', copy: 'M7 7h9v10H7zM4 4h9v2M4 4v10h2', image: 'M3 4h14v12H3zM3 13l4-4 4 4 2-2 4 4M13 7.5a1 1 0 100 .1z', shape: 'M3 3h8v8H3zM14 14a3 3 0 100-.1z', stamp: 'M8 3h4l-1 6h4v3H5V9h4zM4 15h12v2H4z',
   link: 'M8.5 11.5l3-3M7 9l-2 2a2.8 2.8 0 004 4l2-2M13 11l2-2a2.8 2.8 0 00-4-4L9 7', check: 'M4 10l4 4 8-8', comment: 'M4 4h12v9h-5l-4 3v-3H4z',
+  open: 'M3 6h5l2 2h7v8H3z', newdoc: 'M5 3h7l4 4v10H5zM10 9v4M8 11h4',
 };
 export function icon(name, size = 18) {
   const ns = 'http://www.w3.org/2000/svg';

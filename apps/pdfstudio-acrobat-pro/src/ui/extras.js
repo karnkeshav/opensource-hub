@@ -1,9 +1,10 @@
-// Compare and batch tools. OCR needs a recognition engine and is not bundled in this build.
+// Compare, OCR, and batch tools.
 import { toast, dialog, download, pickFile, fmtSize } from './util.js';
 import { analyze, layout } from '../pdf/text.js';
 import { saveFull } from '../pdf/writer.js';
 import * as E from '../pdf/edit.js';
-import { openOther } from './commands.js';
+import { recognizeToPdfLines } from '../pdf/ocr.js';
+import { openOther, pagesField, pagesFrom, renderToCanvas } from './commands.js';
 
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
@@ -53,7 +54,27 @@ export async function compareDocs(app) {
   if (v) download('comparison.html', html, 'text/html;charset=utf-8');
 }
 
-export async function ocrPages() { toast('OCR needs a recognition engine, which is not bundled in this build'); }
+export async function ocrPages(app) {
+  const v = await dialog('Recognize text (OCR)', [pagesField(app, 'all')], { ok: 'Recognize', hint: 'Runs offline OCR on scanned/image pages so text becomes selectable, searchable, and editable.' });
+  if (!v) return;
+  const pages = pagesFrom(app, v.pages);
+  let total = 0, skipped = 0;
+  await app.edit('Recognize text (OCR)', async () => {
+    for (let k = 0; k < pages.length; k++) {
+      const i = pages[k];
+      const a = await analyze(app.doc, app.doc.pages[i]);
+      if (a.chars.length > 5) { skipped++; continue; }
+      app.msg(`OCR page ${k + 1}/${pages.length}…`);
+      const cv = await renderToCanvas(app, i, 2);
+      const vb = app.doc.pages[i].view;
+      const lines = recognizeToPdfLines(cv, vb);
+      cv.width = 0;
+      if (lines.length) { E.addOcrText(app.doc, i, lines); total += lines.length; }
+    }
+  }, pages);
+  app.msg('');
+  toast(total ? `Recognized ${total} text line${total === 1 ? '' : 's'}` : skipped ? 'Pages already contain text' : 'No recognizable text found');
+}
 
 export async function batch(app) {
   const files = await pickFile('.pdf,application/pdf', true);

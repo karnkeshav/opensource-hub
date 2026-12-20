@@ -85,11 +85,11 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 5px; border: 1p
 .fw { position: absolute; border: 1px solid rgba(47, 111, 237, .45); background: rgba(220, 232, 255, .55); color: #000; font: 12px Arial, sans-serif; padding: 0 2px; margin: 0; border-radius: 2px; }
 .fw:focus { background: #fff; outline: 2px solid var(--focus); }
 textarea.fw { resize: none; } input.fw[type=checkbox], input.fw[type=radio] { accent-color: var(--focus); }
-.edit-ta { position: absolute; z-index: 5; border: 1.5px solid var(--focus); background: rgba(255, 255, 255, .95); color: #000; padding: 2px; resize: both; font-family: Helvetica, Arial, sans-serif; outline: none; min-width: 60px; }
+.edit-ta { position: absolute; z-index: 5; border: 1.5px solid var(--focus); background: #fff; color: #000; padding: 1px 3px; margin: 0; box-sizing: border-box; line-height: 1.15; overflow: hidden; white-space: pre; resize: both; font-family: Helvetica, Arial, sans-serif; outline: none; min-width: 48px; box-shadow: 0 1px 4px rgba(0, 0, 0, .15); }
 .view.hand { cursor: grab; } .view.hand.drag { cursor: grabbing; }
 .view.cross .pg { cursor: crosshair; } .view.textc .pg { cursor: text; }
 .drop { position: absolute; inset: 0; display: none; place-items: center; padding: 20px; }
-#app.empty .drop { display: grid; } #app.empty .side { display: none; }
+#app.empty .drop { display: grid; } #app.empty .side { display: none; } #app.empty .doc-only { display: none; }
 #app.dragover .drop { display: grid; background: rgba(200, 16, 46, .06); outline: 3px dashed var(--acc); outline-offset: -14px; }
 .hero { text-align: center; max-width: 440px; background: var(--panel); padding: 34px 28px; border-radius: 18px; box-shadow: var(--shadow); }
 .hero .big { width: 64px; height: 64px; margin: 0 auto 10px; font-size: 34px; border-radius: 16px; }

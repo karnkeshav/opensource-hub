@@ -220,14 +220,14 @@
       "Digital signatures",
       "Offline"
     ],
-    "size": "115 KB",
+    "size": "121 KB",
     "platform": "Windows, macOS & Linux (opens in Chrome or Edge)",
     "asset": "PDFStudio-Acrobat-Pro-Windows.zip",
-    "sha256": "997dc8b026b77fda5087aa6d1e86064c278c2ab373fc5210794a995052b676c7",
+    "sha256": "e6d9a27096a609638ad128ec104e0d82fc4bf5eea74b8ff37d81d0c1a941d998",
     "released": true,
     "runOnline": "",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/pdfstudio-acrobat-pro",
-    "tag": "pdfstudio-acrobat-pro-v1.0.0",
+    "tag": "pdfstudio-acrobat-pro-v1.0.1",
     "downloads": [
       {
         "os": "Windows",
@@ -235,9 +235,9 @@
         "name": "Windows",
         "badge": "Windows 10/11",
         "file": ".zip",
-        "size": "117 KB",
+        "size": "121 KB",
         "asset": "PDFStudio-Acrobat-Pro-Windows.zip",
-        "sha256": "997dc8b026b77fda5087aa6d1e86064c278c2ab373fc5210794a995052b676c7"
+        "sha256": "e6d9a27096a609638ad128ec104e0d82fc4bf5eea74b8ff37d81d0c1a941d998"
       },
       {
         "os": "macOS",
@@ -245,9 +245,9 @@
         "name": "macOS",
         "badge": "macOS 11+",
         "file": ".zip",
-        "size": "117 KB",
+        "size": "121 KB",
         "asset": "PDFStudio-Acrobat-Pro-macOS.zip",
-        "sha256": "f4e7d7c2e4cc8d9d87fda2edd7fb8b6b87c9ae0bdcda128a10ce5e3ad7965898"
+        "sha256": "e1ea737ce9156c2618c35c95044a586c2bfd3a16540111c61f79c8c359d39258"
       },
       {
         "os": "Linux",
@@ -255,9 +255,9 @@
         "name": "Linux",
         "badge": "Any distro",
         "file": ".tar.gz",
-        "size": "116 KB",
+        "size": "121 KB",
         "asset": "PDFStudio-Acrobat-Pro-Linux.tar.gz",
-        "sha256": "1bde9833a53cf96cd376b0ccb6545a26a1bf5f3c6f829d9ad481b2029526a08b"
+        "sha256": "eb587c83c1265617205941232d4915506c7baf474a4d74c0d1f762f19cf2cc6e"
       }
     ]
   },

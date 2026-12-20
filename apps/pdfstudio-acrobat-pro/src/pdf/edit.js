@@ -257,6 +257,26 @@ export function addText(doc, pageIdx, text, o = {}) {
   addContent(doc, page.ref, s, !!o.behind);
 }
 
+// Add an invisible (3 Tr) searchable & editable OCR text layer over an image/scanned page.
+// Each line carries its sampled background RGB in `rg` so editing later masks the image pixels cleanly.
+export function addOcrText(doc, pageIdx, lines) {
+  if (!lines || !lines.length) return;
+  const page = doc.pages[pageIdx];
+  const fontName = addRes(doc, page.ref, 'Font', stdFont(doc, 'Helvetica'), 'PSf');
+  let s = 'q\n';
+  for (const ln of lines) {
+    if (!ln.text) continue;
+    const size = Math.max(5, ln.size || 10);
+    const enc = winAnsi(ln.text);
+    const rawW = textWidth(ln.text, size, 'Helvetica') || 1;
+    const tz = ln.w ? Math.max(50, Math.min(180, (ln.w / rawW) * 100)) : 100;
+    const bg = Array.isArray(ln.bg) && ln.bg.length === 3 ? ln.bg : [1, 1, 1];
+    s += `${rgbOps(bg)}\nBT /${fontName} ${f2(size)} Tf 3 Tr ${f2(tz)} Tz 1 0 0 1 ${f2(ln.x)} ${f2(ln.y)} Tm ${pdfStrLit(enc)} Tj ET\n`;
+  }
+  s += 'Q\n';
+  addContent(doc, page.ref, s, false);
+}
+
 // Image XObjects ------------------------------------------------------------------
 export function jpegInfo(u8) {
   for (let i = 2; i + 9 < u8.length;) {

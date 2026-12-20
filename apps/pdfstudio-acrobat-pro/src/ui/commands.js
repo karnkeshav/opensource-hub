@@ -298,6 +298,7 @@ function pageMenu(app, idx, e) {
 // ---------------------------------------------------------------- File
 cmd('File', 'open', 'Open PDF…', (app) => app.openDialog(), { doc: false, key: 'Ctrl+O' });
 cmd('File', 'new', 'New blank PDF', (app) => app.newBlank(), { doc: false });
+cmd('File', 'close', 'Close PDF', (app) => app.closeDoc(), { kw: 'exit clear document' });
 cmd('File', 'save', 'Save', (app) => app.save(), { key: 'Ctrl+S' });
 cmd('File', 'save-as', 'Save as…', (app) => app.save(true), { key: 'Ctrl+Shift+S' });
 cmd('File', 'save-incremental', 'Save as incremental update (keeps earlier revisions and signatures)', (app) => app.save(true, { incremental: true }), { kw: 'append revision' });
@@ -332,23 +333,39 @@ cmd('File', 'author', 'Set my name for comments…', async (app) => { const v = 
 cmd('Convert', 'images-to-pdf', 'Images to PDF…', async (app, files) => {
   files = files || (await pickFile('image/*', true));
   if (!files.length) return;
-  const v = await dialog('Images to PDF', [{ name: 'size', label: 'Page size', type: 'select', value: 'fit', options: [['fit', 'Fit each image'], ['a4', 'A4'], ['letter', 'Letter']] }, { name: 'margin', label: 'Margin (pt)', type: 'number', value: 0 }], { ok: 'Create' });
+  const v = await dialog('Images to PDF', [
+    { name: 'size', label: 'Page size', type: 'select', value: 'fit', options: [['fit', 'Fit each image'], ['a4', 'A4'], ['letter', 'Letter']] },
+    { name: 'margin', label: 'Margin (pt)', type: 'number', value: 0 },
+    { name: 'ocr', label: 'Recognize text (OCR — selectable & editable)', type: 'checkbox', value: true },
+  ], { ok: 'Create' });
   if (!v) return;
+  const ocrMod = v.ocr ? await import('../pdf/ocr.js') : null;
   const d = E.newDoc();
+  let totalLines = 0;
   await d.edit('Images', async () => {
-    for (const f of files) {
+    for (let k = 0; k < files.length; k++) {
+      const f = files[k];
+      if (v.ocr) app.msg(`Recognizing text in image ${k + 1}/${files.length}…`);
       const x = await imageFileToX(app, d, f);
       let W = x.w * 0.75, H = x.h * 0.75; // 96 dpi pixels -> points
       if (v.size !== 'fit') { [W, H] = v.size === 'a4' ? [595.28, 841.89] : [612, 792]; if (x.w > x.h && W < H) [W, H] = [H, W]; }
       const pi = d.pageCount; E.addPage(d, W, H);
       const m = +v.margin || 0, s = Math.min((W - 2 * m) / x.w, (H - 2 * m) / x.h), iw = x.w * s, ih = x.h * s;
-      E.drawImage(d, pi, x, [(W - iw) / 2, (H - ih) / 2, (W + iw) / 2, (H + ih) / 2]);
+      const rect = [(W - iw) / 2, (H - ih) / 2, (W + iw) / 2, (H + ih) / 2];
+      E.drawImage(d, pi, x, rect);
+      if (ocrMod) {
+        const bmp = await createImageBitmap(f);
+        const lines = ocrMod.recognizeToPdfLines(bmp, rect);
+        bmp.close?.();
+        if (lines.length) { E.addOcrText(d, pi, lines); totalLines += lines.length; }
+      }
     }
   });
+  app.msg('');
   app.setDoc(d, (files.length === 1 ? files[0].name.replace(/\.\w+$/, '') : 'Images') + '.pdf');
   d.dirty = true; app.markDirty();
-  toast(`Created a PDF from ${files.length} image${files.length > 1 ? 's' : ''}`);
-}, { doc: false, kw: 'jpg png convert scan' });
+  toast(v.ocr ? `Created PDF from ${files.length} image${files.length > 1 ? 's' : ''} (${totalLines} text line${totalLines === 1 ? '' : 's'} recognized)` : `Created a PDF from ${files.length} image${files.length > 1 ? 's' : ''}`);
+}, { doc: false, kw: 'jpg png convert scan ocr' });
 cmd('Convert', 'export-images', 'Export pages as images (PNG/JPEG)…', async (app) => {
   const v = await dialog('Export pages as images', [pagesField(app, 'current'), { name: 'fmt', label: 'Format', type: 'select', value: 'png', options: [['png', 'PNG'], ['jpeg', 'JPEG']] }, { name: 'dpi', label: 'Resolution (dpi)', type: 'number', value: 150, min: 36, max: 600 }], { ok: 'Export' });
   if (!v) return;
@@ -807,7 +824,7 @@ cmd('Tools', 'table-csv', 'Extract table from page to CSV…', async (app) => {
   };
   app.view.addEventListener('pointerdown', once, true);
 }, { kw: 'spreadsheet excel data' });
-cmd('Tools', 'ocr', 'Recognize text in scanned pages (OCR, not available yet)…', async (app) => { const m = await import('./extras.js'); await m.ocrPages(app); }, { kw: 'scan searchable recognize' });
+cmd('Tools', 'ocr', 'Recognize text in scanned pages (OCR)…', async (app) => { const m = await import('./extras.js'); await m.ocrPages(app); }, { kw: 'scan searchable recognize' });
 cmd('Tools', 'batch', 'Batch process several PDFs…', async (app) => { const m = await import('./extras.js'); await m.batch(app); }, { doc: false, kw: 'multiple files bulk' });
 cmd('Tools', 'shortcuts', 'Keyboard shortcuts', () => dialog('Keyboard shortcuts', [], { cancel: null, hint: 'Ctrl+K commands · Ctrl+O open · Ctrl+S save · Ctrl+F find · Ctrl+P print · Ctrl+Z / Ctrl+Y undo/redo · Ctrl +/- zoom · Ctrl+0 fit width · V select · H hand · U highlight · N comment · D draw · T text · S sign · R redact · Delete removes the selected object · Esc clears · Home/End/PageUp/PageDown navigate · F4 sidebar · F11 read mode · In Organize: Alt+Arrow moves a page.' }), { doc: false, kw: 'keys help' });
 cmd('Tools', 'about', 'About PDFStudio Acrobat Pro', () => dialog('PDFStudio Acrobat Pro', [], { cancel: null, hint: 'A free, offline PDF viewer and editor in one HTML file. No network access: your files never leave this device. A recovery copy of unsaved work is kept in this browser (IndexedDB) only. MIT licence.' }), { doc: false });

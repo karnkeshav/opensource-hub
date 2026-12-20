@@ -367,7 +367,19 @@ export class Interp {
         }
         if (o.onChar) {
           const q = [apply(trm, 0, d2), apply(trm, w, d2), apply(trm, w, a2), apply(trm, 0, a2)];
-          o.onChar({ u: g.uni, q, fs: Math.hypot(trm[2], trm[3]), op: opIdx, idx: gi, lvl, font: f, code: g.code, n: g.n, w: g.w, space: g.space, tc: gs.tc, tw: gs.tw, th, fsz: fs, tm });
+          const base = apply(trm, 0, 0);
+          const rgb = gs.fcs ? gs.fcs.rgb(gs.fc) : null;
+          const rot = Math.atan2(trm[1], trm[0]) * 180 / Math.PI;
+          const prevTm = tm.slice();
+          let nextTm;
+          if (f.vertical) {
+            const vy = (f.widths2 && f.widths2.get(g.cid)) || (f.dw2 ? f.dw2[1] : -1000);
+            nextTm = mmul([1, 0, 0, 1, 0, (vy / 1000) * fs + gs.tc + (g.space ? gs.tw : 0)], prevTm);
+          } else nextTm = mmul([1, 0, 0, 1, (w * fs + gs.tc + (g.space ? gs.tw : 0)) * th, 0], prevTm);
+          o.onChar({ u: g.uni, q, base, rgb, rot, tr: mode, fs: Math.hypot(trm[2], trm[3]), op: opIdx, idx: gi, lvl, font: f, code: g.code, n: g.n, w: g.w, space: g.space, tc: gs.tc, tw: gs.tw, th, fsz: fs, tm: prevTm, endTm: nextTm });
+          tm = nextTm;
+          gi++;
+          continue;
         }
         gi++;
         if (f.vertical) {

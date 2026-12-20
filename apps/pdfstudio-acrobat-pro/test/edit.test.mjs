@@ -10,6 +10,8 @@ import { outlineTree, setOutline, outline, getMeta, setMeta, pageLabels, setPage
 import { Dict, Stream, Str, N, textOf, bytes } from '../src/pdf/obj.js';
 import { Security } from '../src/pdf/security.js';
 import { md5, rc4 } from '../src/pdf/crypto.js';
+import { analyze } from '../src/pdf/text.js';
+import { textRuns, replaceRun } from '../src/ui/objects.js';
 
 test('AES-256 encryption round trip: user password, owner password, wrong password', async () => {
   const d = await sampleDoc(2);
@@ -275,4 +277,90 @@ test('incremental save preserves earlier bytes after annotation edits', async ()
   base.edit('a', () => A.createAnnot(base, 0, { type: 'Text', rect: [10, 10, 30, 30], contents: 'inc' }));
   const r = await reopenInc(base);
   assert.equal(A.listAnnots(r)[0].contents, 'inc');
+});
+
+test('textRuns groups split Tj operators cleanly and replaceRun edits blocks without overlap', async () => {
+  const d = E.newDoc();
+  // Simulate Chrome/Skia per-character Tj + Td stream on left and separate column on right
+  const stream = [
+    'BT', '/F1 12 Tf', '1 0 0 1 72 700 Tm',
+    '(H) Tj 8 0 Td (e) Tj 7 0 Td (l) Tj 4 0 Td (l) Tj 4 0 Td (o) Tj 7 0 Td ( ) Tj 4 0 Td (w) Tj 9 0 Td (o) Tj 7 0 Td (r) Tj 5 0 Td (l) Tj 4 0 Td (d) Tj',
+    '1 0 0 1 400 700 Tm (RightCol) Tj',
+    'ET',
+  ].join('\n');
+  const pg = E.addPage(d, 612, 792, 0, stream);
+  const pd = d.touch(pg);
+  pd.set('Resources', new Dict({ Font: new Dict({ F1: E.stdFont(d, 'Helvetica') }) }));
+
+  const a1 = await analyze(d, d.pages[0]);
+  const runs1 = textRuns(a1.chars);
+  assert.equal(runs1.length, 2);
+  assert.equal(runs1[0].text, 'Hello world');
+  assert.equal(runs1[0].ops.length, 11);
+  assert.equal(runs1[1].text, 'RightCol');
+
+  // Replace entire block with longer text (native font) and ensure no leftover characters
+  d.edit('edit block', () => replaceRun(d, 0, runs1[0], 'Replaced block of words cleanly'));
+  const t2 = await pageText(d, 0);
+  assert.match(t2, /Replaced block of words cleanly/);
+  assert.match(t2, /RightCol/);
+  assert.doesNotMatch(t2, /Hello|ello|world/);
+
+  // Re-edit via fallback (non-WinAnsi / multi-line) and ensure full blanking + clean placement
+  const a2 = await analyze(d, d.pages[0]);
+  const runs2 = textRuns(a2.chars);
+  const target = runs2.find((r) => r.text.includes('Replaced block'));
+  assert.ok(target);
+  d.edit('edit multiline', () => replaceRun(d, 0, target, 'Line one\nLine two'));
+  const t3 = await pageText(d, 0);
+  assert.match(t3, /Line one/);
+  assert.match(t3, /Line two/);
+  assert.doesNotMatch(t3, /Replaced/);
+
+  // Shortening numbers (100 -> 50) leaves zero trailing digits, word editing (dont -> do not) & deletion ('') work cleanly
+  const d2 = E.newDoc();
+  const s2 = [
+    'BT', '/F1 12 Tf', '1 0 0 1 72 700 Tm',
+    '(1) Tj 7 0 Td (0) Tj 7 0 Td (0) Tj',
+    '1 0 0 1 72 670 Tm (I dont know) Tj',
+    '1 0 0 1 72 640 Tm (RemoveMe) Tj',
+    'ET',
+  ].join('\n');
+  const pg2 = E.addPage(d2, 612, 792, 0, s2);
+  d2.touch(pg2).set('Resources', new Dict({ Font: new Dict({ F1: E.stdFont(d2, 'Helvetica') }) }));
+  const rA = textRuns((await analyze(d2, d2.pages[0])).chars);
+  assert.equal(rA[0].text, '100');
+  d2.edit('num', () => replaceRun(d2, 0, rA[0], '50'));
+  const rB = textRuns((await analyze(d2, d2.pages[0])).chars);
+  assert.equal(rB[0].text, '50');
+  d2.edit('dont', () => replaceRun(d2, 0, rB[1], 'I do not know'));
+  const rC = textRuns((await analyze(d2, d2.pages[0])).chars);
+  assert.equal(rC[1].text, 'I do not know');
+  d2.edit('del', () => replaceRun(d2, 0, rC[2], ''));
+  const tEnd = await pageText(d2, 0);
+  assert.doesNotMatch(tEnd, /RemoveMe|500|dont/);
+  assert.match(tEnd, /\b50\b/);
+  assert.match(tEnd, /I do not know/);
+
+  // Invisible (3 Tr) OCR layer can be extracted, edited with background mask, and deleted cleanly
+  const d3 = E.newDoc();
+  E.addPage(d3, 612, 792);
+  d3.edit('ocr', () => E.addOcrText(d3, 0, [
+    { text: 'Amount 100', x: 72, y: 700, size: 14, w: 72, bg: [1, 1, 1] },
+    { text: 'Delete this line', x: 72, y: 660, size: 12, w: 90, bg: [1, 1, 1] },
+  ]));
+  const rOcr = textRuns((await analyze(d3, d3.pages[0])).chars);
+  assert.equal(rOcr.length, 2);
+  assert.equal(rOcr[0].c.tr, 3);
+  assert.equal(rOcr[0].text, 'Amount 100');
+  d3.edit('edit ocr', () => replaceRun(d3, 0, rOcr[0], 'Amount 50'));
+  const rOcr2 = textRuns((await analyze(d3, d3.pages[0])).chars);
+  const delRun = rOcr2.find((r) => r.text === 'Delete this line');
+  assert.ok(delRun);
+  d3.edit('del ocr', () => replaceRun(d3, 0, delRun, ''));
+  const tOcr = await pageText(d3, 0);
+  assert.match(tOcr, /Amount 50/);
+  assert.doesNotMatch(tOcr, /Amount 100|Delete this line/);
+  const streamTxt = latin(d3.pages[0].contents());
+  assert.match(streamTxt, /re f/);
 });

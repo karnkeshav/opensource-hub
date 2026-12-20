@@ -22,7 +22,18 @@ export class App {
     this.bind();
     try { const t = localStorage.getItem('slidestudio-ui'); if (t) document.documentElement.dataset.theme = t; } catch {}
     this.render();
-    this.checkRecovery();
+    if (new URLSearchParams(location.search).has('shared')) {
+      history.replaceState(null, '', location.pathname);
+      const q = indexedDB.open('oshub-shared', 1);
+      q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('files')) q.result.createObjectStore('files'); };
+      q.onsuccess = () => {
+        const db = q.result, tx = db.transaction('files', 'readwrite'), st = tx.objectStore('files'), g = st.get('latest');
+        g.onsuccess = () => {
+          const rec = g.result; st.delete('latest'); db.close();
+          if (rec?.items?.length) { const x = rec.items[0]; this.cmd('openFile', new File([x.bytes], x.name, { type: x.type })); }
+        };
+      };
+    } else this.checkRecovery();
   }
   get slide() { return this.deck.slides[this.cur]; }
   get L() { return lay(this.slide, this.deck, this.cur); }

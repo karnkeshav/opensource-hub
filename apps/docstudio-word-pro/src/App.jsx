@@ -635,6 +635,19 @@ export default function App() {
   }, [tick, dirty]);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('shared')) {
+      window.history.replaceState(null, '', window.location.pathname);
+      const q = indexedDB.open('oshub-shared', 1);
+      q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('files')) q.result.createObjectStore('files'); };
+      q.onsuccess = () => {
+        const db = q.result, tx = db.transaction('files', 'readwrite'), st = tx.objectStore('files'), g = st.get('latest');
+        g.onsuccess = () => {
+          const rec = g.result; st.delete('latest'); db.close();
+          if (rec?.items?.length) { const x = rec.items[0]; openFile(new File([x.bytes], x.name, { type: x.type })); }
+        };
+      };
+      return;
+    }
     recovery.load().then((r) => { if (r && r.html) setRecoveryOffer(r); });
   }, []);
 

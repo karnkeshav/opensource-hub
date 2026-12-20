@@ -86,7 +86,22 @@ export class App {
     this.updateCtx();
     this.app.dataset.tool = this.tool;
     this.app.dataset.sub = this.sub[this.tool] || '';
-    recovery.offer(this);
+    if (new URLSearchParams(location.search).has('shared')) {
+      history.replaceState(null, '', location.pathname);
+      const q = indexedDB.open('oshub-shared', 1);
+      q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('files')) q.result.createObjectStore('files'); };
+      q.onsuccess = () => {
+        const db = q.result, tx = db.transaction('files', 'readwrite'), st = tx.objectStore('files'), g = st.get('latest');
+        g.onsuccess = () => {
+          const rec = g.result; st.delete('latest'); db.close();
+          if (!rec?.items?.length) return;
+          const files = rec.items.map((x) => new File([x.bytes], x.name, { type: x.type }));
+          const pdf = files.find((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+          if (pdf) this.openFile(pdf);
+          else if (files.some((f) => /^image\//.test(f.type))) this.run('images-to-pdf', files);
+        };
+      };
+    } else recovery.offer(this);
   }
   // ---------------------------------------------------------------- open / save
   openDialog() { $('#filein').click(); }

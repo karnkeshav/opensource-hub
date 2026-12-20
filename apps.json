@@ -14,7 +14,7 @@
     "size": "958 KB",
     "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "DocStudio-Word-Pro-Windows.zip",
-    "sha256": "93d35696ad9f9023db6d3ed642ecff6139c389cc96e9edc836bb4313c36798e8",
+    "sha256": "b56a6a7fd88af0eb8caa3db67be90d61438940bf384a8a38e3e27748a0023605",
     "released": true,
     "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/docstudio-word-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/docstudio-word-pro",
@@ -26,9 +26,9 @@
         "name": "Windows",
         "badge": "Windows 10/11",
         "file": ".zip",
-        "size": "958 KB",
+        "size": "959 KB",
         "asset": "DocStudio-Word-Pro-Windows.zip",
-        "sha256": "93d35696ad9f9023db6d3ed642ecff6139c389cc96e9edc836bb4313c36798e8"
+        "sha256": "b56a6a7fd88af0eb8caa3db67be90d61438940bf384a8a38e3e27748a0023605"
       },
       {
         "os": "macOS",
@@ -36,9 +36,9 @@
         "name": "macOS",
         "badge": "macOS 11+",
         "file": ".zip",
-        "size": "958 KB",
+        "size": "959 KB",
         "asset": "DocStudio-Word-Pro-macOS.zip",
-        "sha256": "c81a679cad11aee9de6d5b59a5590f2435a2ba5c100345691ea72e9f81c5c842"
+        "sha256": "eb0b22a2a5a1b2672b065cd19e212e28ba246441d55f1845c09722bda69b00e7"
       },
       {
         "os": "Linux",
@@ -48,7 +48,7 @@
         "file": ".tar.gz",
         "size": "958 KB",
         "asset": "DocStudio-Word-Pro-Linux.tar.gz",
-        "sha256": "5926b48a663f335ccbdfed9519b3a10e1ecf23b33f4624a366b5b5f03d5cd37f"
+        "sha256": "bc587f1f8ce49a515aeeda08c9f2db84ba5609d411a118cff087ca888bd3bd72"
       }
     ]
   },
@@ -67,7 +67,7 @@
     "size": "279 KB",
     "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "SheetStudio-Excel-Pro-Windows.zip",
-    "sha256": "a5a5fc931b66740b293ae3e89e6c077f83bb540b7ecd8623ed670d55bd9f5082",
+    "sha256": "79d5e436bad225c04cf76f5aeb9652cd927958e5b889b80a12355c5e8c6080da",
     "tag": "sheetstudio-excel-pro-v1.0.1",
     "released": true,
     "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/sheetstudio-excel-pro/",
@@ -81,7 +81,7 @@
         "file": ".zip",
         "size": "100 KB",
         "asset": "SheetStudio-Excel-Pro-Windows.zip",
-        "sha256": "a5a5fc931b66740b293ae3e89e6c077f83bb540b7ecd8623ed670d55bd9f5082"
+        "sha256": "79d5e436bad225c04cf76f5aeb9652cd927958e5b889b80a12355c5e8c6080da"
       },
       {
         "os": "macOS",
@@ -91,7 +91,7 @@
         "file": ".zip",
         "size": "100 KB",
         "asset": "SheetStudio-Excel-Pro-macOS.zip",
-        "sha256": "ce9f1a74ddb61fbdc5b27338b075d56beb1afe65d036bf96f5d4eaf4a1893414"
+        "sha256": "a74c754b2ed3937d781b489054b36e524359fa9285c0460e1845a46acf5463f7"
       },
       {
         "os": "Linux",
@@ -101,7 +101,7 @@
         "file": ".tar.gz",
         "size": "99 KB",
         "asset": "SheetStudio-Excel-Pro-Linux.tar.gz",
-        "sha256": "83b86119b0566bada4a0b218887288bd36398345df9c61099bf2c105ce6add49"
+        "sha256": "ee544317be03c113614d8a9a05ea6317d832f4cf2c5564da18483a9dcca22d13"
       }
     ]
   },
@@ -174,7 +174,7 @@
     "size": "150 KB",
     "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "SlideStudio-PowerPoint-Pro-Windows.zip",
-    "sha256": "6dc8e712573c6c82078fcb4c26d13c9416530eb578a448cc2956fb5770831f8c",
+    "sha256": "a34b5300a14bac6eb1652ba03203aa7491cb99c075ee9a07c7ca44e8fff373b2",
     "released": true,
     "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/slidestudio-powerpoint-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/slidestudio-powerpoint-pro",
@@ -188,7 +188,7 @@
         "file": ".zip",
         "size": "58 KB",
         "asset": "SlideStudio-PowerPoint-Pro-Windows.zip",
-        "sha256": "6dc8e712573c6c82078fcb4c26d13c9416530eb578a448cc2956fb5770831f8c"
+        "sha256": "a34b5300a14bac6eb1652ba03203aa7491cb99c075ee9a07c7ca44e8fff373b2"
       },
       {
         "os": "macOS",
@@ -198,7 +198,7 @@
         "file": ".zip",
         "size": "58 KB",
         "asset": "SlideStudio-PowerPoint-Pro-macOS.zip",
-        "sha256": "ad4a64e82be4d41762c35d8966ecccc7a35ca10ed228c7c81b22af4edbf21a7a"
+        "sha256": "e4bf93ef4a126d7eeb0c9bb41a18f99680d44926d17f3d59dc4895b2140e4c89"
       },
       {
         "os": "Linux",
@@ -208,7 +208,7 @@
         "file": ".tar.gz",
         "size": "57 KB",
         "asset": "SlideStudio-PowerPoint-Pro-Linux.tar.gz",
-        "sha256": "51991408bcf3866ba2ac083b59f425fcd1d2a1e1a3777166b22ff2e5f71bb97f"
+        "sha256": "1c734c6587224a3ed83286889f137c4fc3b58b362be5d4c00b8ea1e536b65be5"
       }
     ]
   },
@@ -227,7 +227,7 @@
     "size": "123 KB",
     "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "PDFStudio-Acrobat-Pro-Windows.zip",
-    "sha256": "d6df11b4183008351830bffac92bfa8dd15600707e8faca0537ddd3b99e536c9",
+    "sha256": "b93b972dfb99c35d3f665e66f0a6056ffa316086f0f64f2834cfe257871d1283",
     "released": true,
     "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/pdfstudio-acrobat-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/pdfstudio-acrobat-pro",
@@ -241,7 +241,7 @@
         "file": ".zip",
         "size": "123 KB",
         "asset": "PDFStudio-Acrobat-Pro-Windows.zip",
-        "sha256": "d6df11b4183008351830bffac92bfa8dd15600707e8faca0537ddd3b99e536c9"
+        "sha256": "b93b972dfb99c35d3f665e66f0a6056ffa316086f0f64f2834cfe257871d1283"
       },
       {
         "os": "macOS",
@@ -251,7 +251,7 @@
         "file": ".zip",
         "size": "123 KB",
         "asset": "PDFStudio-Acrobat-Pro-macOS.zip",
-        "sha256": "9b39d4f2f309879620d3a2c5aa24582cec771697c353d41e0c2d3150c2094878"
+        "sha256": "08339bb96641c7da06162227ccd2eb3666728e7a009a2c13601bc6d2f6b06dd3"
       },
       {
         "os": "Linux",
@@ -261,7 +261,7 @@
         "file": ".tar.gz",
         "size": "122 KB",
         "asset": "PDFStudio-Acrobat-Pro-Linux.tar.gz",
-        "sha256": "2e1693b474f91405772255499a04dce88456c51e07ddc577975aada808b4721d"
+        "sha256": "9d06b658bb96ae8f21dcb96083024da62610090875b1db69de70f823bb58f18b"
       }
     ]
   },

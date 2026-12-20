@@ -108,7 +108,7 @@ footer{display:flex;align-items:center;background:var(--panel);border-top:1px so
 kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11.5px;background:var(--panel2)}
 .tbl{width:100%;border-collapse:collapse}.tbl td{padding:3px 6px;border-bottom:1px solid var(--line)}.tbl td:first-child{white-space:nowrap}
 pre.out{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px;max-height:140px;overflow:auto;margin:0;font-size:12px;white-space:pre-wrap}
-@media (max-width:700px){#stats,#zoomw .muted{display:none}.brand{display:none}.title{min-width:70px;flex:1 1 auto}#namebox{width:76px}#zoomw{padding:0 6px}#zoomw input{width:64px}.top{gap:6px;padding:6px 8px}}
+@media (max-width:700px){#stats,#zoomw .muted{display:none}.brand{display:none}.title{min-width:70px;flex:1 1 auto}#namebox{width:76px}#zoomw{padding:0 6px}#zoomw input{width:64px}.top{gap:6px;padding:6px 8px}#ribbon{min-height:58px;padding:4px 6px}.grp .row{flex-wrap:nowrap}.rb.big{flex-direction:row;padding:4px 8px;gap:4px}.rb.big svg{width:16px;height:16px}}
 @media (pointer:coarse){.rb{min-height:38px;padding:6px 9px}#tabs button,.stab{min-height:38px}.menu .mi{padding:10px 12px}.chart .rz{width:24px;height:24px}#namebox,#fin,.fld input:not([type=checkbox]):not([type=color]),.fld select,.fld textarea{font-size:16px;min-height:36px}}
 .steps{margin:0;padding-left:18px}.steps li{margin:4px 0}.qf{display:flex;flex-direction:column;gap:6px}
 .prev .tbl td,.prev .tbl th{white-space:nowrap;text-align:left}.prev .tbl th{background:var(--panel2)}

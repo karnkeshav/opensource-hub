@@ -1627,3 +1627,118 @@ textarea {
     min-height: 38px;
   }
 }
+
+.mobile-guide-callout {
+  margin: 0.85rem auto 0;
+  text-align: center;
+  font-size: 0.88rem;
+}
+.mobile-guide-callout a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.mobile-guide-callout a:hover {
+  background: rgba(37, 99, 235, 0.24);
+  border-color: rgba(96, 165, 250, 0.6);
+  color: #dbeafe;
+}
+
+/* Mobile How-To Guide Page */
+.guide-main {
+  padding: 2.5rem 0 4rem;
+}
+.guide-header {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 2rem;
+}
+.guide-header h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  margin: 0.5rem 0 0.75rem;
+}
+.guide-header p {
+  color: var(--color-on-surface-variant);
+  line-height: 1.6;
+}
+.guide-toc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.5rem auto 2.5rem;
+}
+.guide-toc a {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface);
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+.guide-toc a:hover {
+  border-color: var(--color-primary);
+  color: #93c5fd;
+}
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 1020px;
+  margin: 0 auto;
+}
+.guide-step {
+  padding: clamp(1.1rem, 2.5vw, 1.8rem);
+  border-radius: var(--radius-lg);
+}
+.guide-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.guide-step-head h2 {
+  font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+  margin: 0;
+}
+.guide-step-desc {
+  color: var(--color-on-surface-variant);
+  line-height: 1.6;
+  margin: 0 0 1.1rem;
+}
+.guide-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--color-outline-variant);
+  background: #0b101c;
+}
+.guide-tips {
+  margin-top: 1.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container);
+}
+.guide-tips h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+.guide-tips ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--color-on-surface-variant);
+  line-height: 1.65;
+}

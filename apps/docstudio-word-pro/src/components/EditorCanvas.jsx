@@ -59,7 +59,7 @@ export default function EditorCanvas({
   const landscape = pageSetup.orientation === 'landscape';
   const width = landscape ? paperH : paperW;
   const minHeight = landscape ? paperW : paperH;
-  const padding = viewMode === 'page' ? MARGIN_PX[pageSetup.margins] || 96 : 48;
+  const padding = viewMode === 'page' ? MARGIN_PX[pageSetup.margins] || 96 : (typeof window !== 'undefined' && window.innerWidth < 640 ? 18 : 40);
   const cols = Math.min(3, Math.max(1, pageSetup.columns || 1));
   const pages = pageCuts ? pageCuts.length : 1;
 
@@ -137,7 +137,7 @@ export default function EditorCanvas({
 
       {/* Main Container Scaled by Zoom */}
       <div
-        className="page-container py-8 flex flex-col items-center w-full transition-transform duration-75"
+        className={`page-container flex flex-col items-center w-full transition-transform duration-75 ${viewMode === 'page' ? 'py-8' : 'py-2 sm:py-6 px-2 sm:px-4'}`}
         style={{
           transform: `scale(${zoom / 100})`,
           transformOrigin: 'top center',

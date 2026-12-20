@@ -78,7 +78,7 @@ export function dialog(title, fields, { ok = 'OK', cancel = 'Cancel', width, ext
       return out;
     };
     const okBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => done(collect()) }, ok);
-    const back = h('div', { class: 'modal-back', onmousedown: (e) => { if (e.target === back) done(null); } },
+    const back = h('div', { class: 'modal-back', onpointerdown: (e) => { back._bg = e.target === back; }, onclick: (e) => { if (e.target === back && back._bg) done(null); } },
       h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, style: width ? { width: width + 'px' } : null },
         h('h2', null, title), hint ? h('p', { class: 'hint' }, hint) : null, h('div', { class: 'body' }, rows, extra),
         h('div', { class: 'foot' }, cancel ? h('button', { class: 'btn', type: 'button', onclick: () => done(null) }, cancel) : null, okBtn)));
@@ -95,7 +95,8 @@ export function dialog(title, fields, { ok = 'OK', cancel = 'Cancel', width, ext
 
 // Popup menu next to an anchor (or at x,y). items: [{label, onclick, disabled, sep, checked, kbd}]
 let openMenu = null;
-export function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+let menuOff = null;
+export function closeMenu() { if (menuOff) { menuOff(); menuOff = null; } if (openMenu) { openMenu.remove(); openMenu = null; } }
 export function menu(items, anchor, at) {
   closeMenu();
   const m = h('div', { class: 'menu', role: 'menu' });
@@ -111,9 +112,11 @@ export function menu(items, anchor, at) {
   m.style.left = Math.max(4, Math.min(innerWidth - mw - 4, r.left)) + 'px';
   m.style.top = Math.max(4, Math.min(innerHeight - mh - 4, r.bottom + 2 > innerHeight - mh ? (anchor ? r.top - mh - 2 : innerHeight - mh - 4) : r.bottom + 2)) + 'px';
   openMenu = m;
+  const off = (e) => { if (!m.contains(e.target)) closeMenu(); };
+  menuOff = () => document.removeEventListener('pointerdown', off, true);
   setTimeout(() => {
-    const off = (e) => { if (!m.contains(e.target)) { closeMenu(); document.removeEventListener('mousedown', off, true); } };
-    document.addEventListener('mousedown', off, true);
+    if (openMenu !== m) return;
+    document.addEventListener('pointerdown', off, true);
     m.querySelector('button:not(:disabled)')?.focus();
   });
   m.addEventListener('keydown', (e) => {

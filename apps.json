@@ -11,14 +11,14 @@
       "Offline",
       "Android"
     ],
-    "size": "1.0 MB",
+    "size": "958 KB",
     "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "DocStudio-Word-Pro-Windows.zip",
-    "sha256": "4144194a872deaf65a5bba39f9024dc8586d7b092a342eefe4c888188df3e931",
+    "sha256": "93d35696ad9f9023db6d3ed642ecff6139c389cc96e9edc836bb4313c36798e8",
     "released": true,
     "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/docstudio-word-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/docstudio-word-pro",
-    "tag": "v1.0.0",
+    "tag": "docstudio-word-pro-v1.0.1",
     "downloads": [
       {
         "os": "Windows",
@@ -26,9 +26,9 @@
         "name": "Windows",
         "badge": "Windows 10/11",
         "file": ".zip",
-        "size": "1003 KB",
+        "size": "958 KB",
         "asset": "DocStudio-Word-Pro-Windows.zip",
-        "sha256": "4144194a872deaf65a5bba39f9024dc8586d7b092a342eefe4c888188df3e931"
+        "sha256": "93d35696ad9f9023db6d3ed642ecff6139c389cc96e9edc836bb4313c36798e8"
       },
       {
         "os": "macOS",
@@ -36,9 +36,9 @@
         "name": "macOS",
         "badge": "macOS 11+",
         "file": ".zip",
-        "size": "1003 KB",
+        "size": "958 KB",
         "asset": "DocStudio-Word-Pro-macOS.zip",
-        "sha256": "73bcd36d35164fc1d1f921f734baea6efeb7d1d29373071a58c77d206debc69b"
+        "sha256": "c81a679cad11aee9de6d5b59a5590f2435a2ba5c100345691ea72e9f81c5c842"
       },
       {
         "os": "Linux",
@@ -46,9 +46,9 @@
         "name": "Linux",
         "badge": "Any distro",
         "file": ".tar.gz",
-        "size": "1003 KB",
+        "size": "958 KB",
         "asset": "DocStudio-Word-Pro-Linux.tar.gz",
-        "sha256": "f62c433dd6a20eacc4dc016ac203bd660db1f33e0326e2b4fef37d5cabc48a88"
+        "sha256": "5926b48a663f335ccbdfed9519b3a10e1ecf23b33f4624a366b5b5f03d5cd37f"
       }
     ]
   },
@@ -64,11 +64,11 @@
       "Offline",
       "Android"
     ],
-    "size": "276 KB",
+    "size": "279 KB",
     "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "SheetStudio-Excel-Pro-Windows.zip",
-    "sha256": "db9d03b7dd3d629ab067bdea3f6c0a15f3ecef7540bad6061ffce6a90608e8f5",
-    "tag": "sheetstudio-excel-pro-v1.0.0",
+    "sha256": "a5a5fc931b66740b293ae3e89e6c077f83bb540b7ecd8623ed670d55bd9f5082",
+    "tag": "sheetstudio-excel-pro-v1.0.1",
     "released": true,
     "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/sheetstudio-excel-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/sheetstudio-excel-pro",
@@ -79,9 +79,9 @@
         "name": "Windows",
         "badge": "Windows 10/11",
         "file": ".zip",
-        "size": "99 KB",
+        "size": "100 KB",
         "asset": "SheetStudio-Excel-Pro-Windows.zip",
-        "sha256": "db9d03b7dd3d629ab067bdea3f6c0a15f3ecef7540bad6061ffce6a90608e8f5"
+        "sha256": "a5a5fc931b66740b293ae3e89e6c077f83bb540b7ecd8623ed670d55bd9f5082"
       },
       {
         "os": "macOS",
@@ -89,9 +89,9 @@
         "name": "macOS",
         "badge": "macOS 11+",
         "file": ".zip",
-        "size": "99 KB",
+        "size": "100 KB",
         "asset": "SheetStudio-Excel-Pro-macOS.zip",
-        "sha256": "32651341a3ee10b88137a5a741cc474dda4f86506434321d2731a8533ba25825"
+        "sha256": "ce9f1a74ddb61fbdc5b27338b075d56beb1afe65d036bf96f5d4eaf4a1893414"
       },
       {
         "os": "Linux",
@@ -101,7 +101,7 @@
         "file": ".tar.gz",
         "size": "99 KB",
         "asset": "SheetStudio-Excel-Pro-Linux.tar.gz",
-        "sha256": "f532410b5ba5b5fac13aef798d06987460a7eec31a0d6a9c6450cdb98c5971ed"
+        "sha256": "83b86119b0566bada4a0b218887288bd36398345df9c61099bf2c105ce6add49"
       }
     ]
   },
@@ -171,14 +171,14 @@
       "Offline",
       "Android"
     ],
-    "size": "147 KB",
+    "size": "150 KB",
     "platform": "Windows, macOS, Linux & Android (Chrome / Edge)",
     "asset": "SlideStudio-PowerPoint-Pro-Windows.zip",
-    "sha256": "2de5b6af3e27d03dfa9ff1f8e9391fac0298467d1f97bcf25dfbe1629101d758",
+    "sha256": "6dc8e712573c6c82078fcb4c26d13c9416530eb578a448cc2956fb5770831f8c",
     "released": true,
     "runOnline": "https://karnkeshav.github.io/opensource-hub/apps-web/slidestudio-powerpoint-pro/",
     "source": "https://github.com/karnkeshav/opensource-hub/tree/main/apps/slidestudio-powerpoint-pro",
-    "tag": "slidestudio-powerpoint-pro-v1.0.0",
+    "tag": "slidestudio-powerpoint-pro-v1.0.1",
     "downloads": [
       {
         "os": "Windows",
@@ -186,9 +186,9 @@
         "name": "Windows",
         "badge": "Windows 10/11",
         "file": ".zip",
-        "size": "57 KB",
+        "size": "58 KB",
         "asset": "SlideStudio-PowerPoint-Pro-Windows.zip",
-        "sha256": "2de5b6af3e27d03dfa9ff1f8e9391fac0298467d1f97bcf25dfbe1629101d758"
+        "sha256": "6dc8e712573c6c82078fcb4c26d13c9416530eb578a448cc2956fb5770831f8c"
       },
       {
         "os": "macOS",
@@ -196,9 +196,9 @@
         "name": "macOS",
         "badge": "macOS 11+",
         "file": ".zip",
-        "size": "57 KB",
+        "size": "58 KB",
         "asset": "SlideStudio-PowerPoint-Pro-macOS.zip",
-        "sha256": "8df1a19a0aa0830940291f68a44266d1955bf408f4da3daf2a9a92a28cdd919a"
+        "sha256": "ad4a64e82be4d41762c35d8966ecccc7a35ca10ed228c7c81b22af4edbf21a7a"
       },
       {
         "os": "Linux",
@@ -208,7 +208,7 @@
         "file": ".tar.gz",
         "size": "57 KB",
         "asset": "SlideStudio-PowerPoint-Pro-Linux.tar.gz",
-        "sha256": "682a3f50f269894b75e86376ccf0682245fb3205ecceb87b0b4031ba8a3363df"
+        "sha256": "51991408bcf3866ba2ac083b59f425fcd1d2a1e1a3777166b22ff2e5f71bb97f"
       }
     ]
   },

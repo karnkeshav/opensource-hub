@@ -62,7 +62,7 @@ export class App {
   }
   get title() { return $('#title').value.trim() || 'Untitled workbook'; }
   updateTitle() { document.title = (this.modified ? '• ' : '') + this.title + ' – SheetStudio Excel Pro'; }
-  focusSink() { if (!this.editing) this.sink.focus({ preventScroll: true }); }
+  focusSink() { if (!this.editing && !this.lastTouch && !matchMedia('(pointer: coarse)').matches) this.sink.focus({ preventScroll: true }); }
 
   // run a user action as one undo step and keep the grid repainted
   run(fn) {
@@ -556,7 +556,7 @@ export class App {
       if (el && el.dataset.src !== String(im.data.length)) { el.remove(); this.chartEls.delete(im.id); el = null; }
       if (!el) {
         el = h('div', { class: 'chart pic', tabindex: '0', role: 'img', 'aria-label': im.alt || im.name || 'Picture', 'data-sheet': sh.name, 'data-src': String(im.data.length) }, h('img', { src: im.data, alt: im.alt || '', draggable: 'false' }), h('div', { class: 'rz' }));
-        el.addEventListener('mousedown', (e) => this.chartDown(e, im, el, 'images'));
+        el.addEventListener('pointerdown', (e) => this.chartDown(e, im, el, 'images'));
         el.addEventListener('dblclick', () => this.cmd('editImage', im));
         el.addEventListener('contextmenu', (e) => { e.preventDefault(); this.selectChart(im.id); menu([{ label: 'Alt text…', onclick: () => this.cmd('editImage', im) }, { sep: true }, { label: 'Delete picture', onclick: () => this.deleteChart(im.id) }], null, { x: e.clientX, y: e.clientY }); });
         el.addEventListener('keydown', (e) => { if (e.key === 'Delete' || e.key === 'Backspace') { this.deleteChart(im.id); e.preventDefault(); } });
@@ -577,7 +577,7 @@ export class App {
       if (!el) {
         el = h('div', { class: 'chart', tabindex: '0', role: 'img', 'aria-label': 'Chart: ' + (ch.title || ch.range), 'data-sheet': sh.name },
           h('div', { class: 'cs' }), h('div', { class: 'rz' }));
-        el.addEventListener('mousedown', (e) => this.chartDown(e, ch, el));
+        el.addEventListener('pointerdown', (e) => this.chartDown(e, ch, el));
         el.addEventListener('dblclick', () => this.cmd('editChart', ch));
         el.addEventListener('contextmenu', (e) => { e.preventDefault(); this.selectChart(ch.id); menu([{ label: 'Edit chart…', onclick: () => this.cmd('editChart', ch) }, { label: 'Save as PNG', onclick: () => this.cmd('chartPng', ch) }, { sep: true }, { label: 'Delete chart', onclick: () => this.deleteChart(ch.id) }], null, { x: e.clientX, y: e.clientY }); });
         el.addEventListener('keydown', (e) => { if (e.key === 'Delete' || e.key === 'Backspace') { this.deleteChart(ch.id); e.preventDefault(); } });
@@ -615,17 +615,19 @@ export class App {
     const sx = e.clientX, sy = e.clientY, o = { x: ch.x, y: ch.y, w: ch.w, h: ch.h }, z = this.grid.z, pic = kind === 'images';
     const before = cloneJ(this.sh[kind]);
     const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
       const dx = (ev.clientX - sx) / z, dy = (ev.clientY - sy) / z;
       if (resize) { ch.w = Math.max(pic ? 16 : 160, Math.round(o.w + dx)); ch.h = pic ? Math.round(ch.w * o.h / o.w) : Math.max(110, Math.round(o.h + dy)); } else { ch.x = Math.max(0, Math.round(o.x + dx)); ch.y = Math.max(0, Math.round(o.y + dy)); }
       this.syncCharts(false);
     };
-    const up = () => {
-      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+    const up = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       const after = cloneJ(this.sh[kind]), sh = this.sh;
       if (JSON.stringify(before) !== JSON.stringify(after)) { sh[kind] = cloneJ(before); this.run(() => { sh[kind] = cloneJ(after); this.wb.rec(() => { sh[kind] = cloneJ(before); }, () => { sh[kind] = cloneJ(after); }); }); }
       this.syncCharts(true);
     };
-    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     e.preventDefault();
   }
   deleteChart(id) {
@@ -748,13 +750,13 @@ export class App {
     });
     this.namebox.addEventListener('focus', () => this.namebox.select());
     addEventListener('beforeunload', (e) => { if (this.modified) { e.preventDefault(); e.returnValue = ''; } });
-    $('#gridwrap').addEventListener('mousedown', () => setTimeout(() => this.focusSink()));
+    $('#gridwrap').addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') setTimeout(() => this.focusSink()); });
     const fi = $('#filein');
     fi.addEventListener('change', async () => { const f = fi.files[0]; fi.value = ''; if (f) this.cmd('openFile', f); });
     addEventListener('dragover', (e) => e.preventDefault());
     addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) this.cmd('openFile', f); });
     // chart deselect on grid click
-    $('#gridwrap').addEventListener('mousedown', (e) => { if (!e.target.closest('.chart') && this.selChart) { this.selChart = null; this.syncCharts(false); } }, true);
+    $('#gridwrap').addEventListener('pointerdown', (e) => { if (!e.target.closest('.chart') && this.selChart) { this.selChart = null; this.syncCharts(false); } }, true);
   }
 
   goTo(text) {

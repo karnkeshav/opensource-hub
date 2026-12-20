@@ -1,6 +1,6 @@
 {
   "name": "docstudio-word-office",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DocStudio Word Pro - Standalone Office Suite",
   "main": "electron-main.js",
   "author": "DocStudio",

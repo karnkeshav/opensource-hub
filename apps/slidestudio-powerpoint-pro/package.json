@@ -1,6 +1,6 @@
 {
   "name": "slidestudio-powerpoint-pro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SlideStudio PowerPoint Pro - an offline, outline-first presentation app in one small HTML file",
   "private": true,
   "type": "module",

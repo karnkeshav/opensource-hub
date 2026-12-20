@@ -1,6 +1,6 @@
 {
   "name": "sheetstudio-excel-pro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SheetStudio Excel Pro - an offline spreadsheet in one small HTML file",
   "private": true,
   "type": "module",

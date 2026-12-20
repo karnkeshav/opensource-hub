@@ -103,9 +103,10 @@ export default function App() {
   });
   const [header, setHeader] = useState('');
   const [footer, setFooter] = useState(DEFAULT_FOOTER);
+  const mobileInit = typeof window !== 'undefined' && window.innerWidth < 768;
   const [zoom, setZoom] = useState(100);
-  const [viewMode, setViewMode] = useState('page');
-  const [showRuler, setShowRuler] = useState(true);
+  const [viewMode, setViewMode] = useState(mobileInit ? 'web' : 'page');
+  const [showRuler, setShowRuler] = useState(!mobileInit);
   const [showGridlines, setShowGridlines] = useState(false);
   const [showMarks, setShowMarks] = useState(false);
   const [spellCheck, setSpellCheck] = useState(true);
@@ -670,7 +671,7 @@ export default function App() {
   const saveLabel = dirty ? 'Unsaved changes' : docMeta.lastSaved ? `Saved ${new Date(docMeta.lastSaved).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'No changes';
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden font-sans">
+    <div className="flex flex-col h-[100dvh] w-full overflow-hidden font-sans">
       <Ribbon
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -760,23 +761,23 @@ export default function App() {
         <CommentsPanel open={showComments} onClose={() => setShowComments(false)} editorRef={editorRef} tick={tick} onChange={onContentChange} />
       </div>
 
-      <footer className="h-6 bg-[#004a99] text-white flex items-center justify-between px-3 text-[11px] select-none no-print shrink-0 font-medium">
-        <div className="flex items-center space-x-4">
-          <span>Page {currentPage} of {pageCuts.length}</span>
-          <span>{stats.words} words</span>
-          <span>{stats.characters} characters</span>
+      <footer className="min-h-6 py-1 bg-[#004a99] text-white flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 sm:px-3 text-[11px] select-none no-print shrink-0 font-medium">
+        <div className="flex items-center space-x-2.5 sm:space-x-4 flex-wrap">
+          <span>Page {currentPage}/{pageCuts.length}</span>
+          <span>{stats.words}w</span>
+          <span className="hidden sm:inline">{stats.characters} characters</span>
           {changeCount > 0 && <span className="text-amber-200">{changeCount} tracked change{changeCount > 1 ? 's' : ''}</span>}
-          <span className="text-blue-200">English (United States)</span>
-          <span className={dirty ? 'text-amber-200' : 'text-emerald-200'}>{dirty ? '● ' : '✓ '}{saveLabel}</span>
+          <span className="hidden md:inline text-blue-200">English (United States)</span>
+          <span className={`hidden sm:inline ${dirty ? 'text-amber-200' : 'text-emerald-200'}`}>{dirty ? '● ' : '✓ '}{saveLabel}</span>
         </div>
 
-        <div className="flex items-center space-x-3">
-          <button onClick={() => setViewMode('page')} className={`px-1.5 py-0.5 rounded ${viewMode === 'page' ? 'bg-blue-800' : 'hover:bg-blue-800/60'}`} title="Page Layout View">📄 Page</button>
-          <button onClick={() => setViewMode('web')} className={`px-1.5 py-0.5 rounded ${viewMode === 'web' ? 'bg-blue-800' : 'hover:bg-blue-800/60'}`} title="Web Layout View">🌐 Web</button>
-          <div className="flex items-center space-x-1.5">
-            <button onClick={() => setZoom(Math.max(50, zoom - 10))} className="px-1 hover:bg-blue-800 rounded">-</button>
-            <input type="range" min="50" max="200" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-16 accent-white cursor-pointer h-1" />
-            <button onClick={() => setZoom(Math.min(200, zoom + 10))} className="px-1 hover:bg-blue-800 rounded">+</button>
+        <div className="flex items-center space-x-2 sm:space-x-3">
+          <button onClick={() => setViewMode('page')} className={`px-1.5 py-0.5 rounded ${viewMode === 'page' ? 'bg-blue-800' : 'hover:bg-blue-800/60'}`} title="Page Layout View">📄 <span className="hidden sm:inline">Page</span></button>
+          <button onClick={() => setViewMode('web')} className={`px-1.5 py-0.5 rounded ${viewMode === 'web' ? 'bg-blue-800' : 'hover:bg-blue-800/60'}`} title="Web Layout View">🌐 <span className="hidden sm:inline">Web</span></button>
+          <div className="flex items-center space-x-1 sm:space-x-1.5">
+            <button onClick={() => setZoom(Math.max(50, zoom - 10))} className="px-1.5 py-0.5 hover:bg-blue-800 rounded">-</button>
+            <input type="range" min="50" max="200" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-12 sm:w-16 accent-white cursor-pointer h-1" />
+            <button onClick={() => setZoom(Math.min(200, zoom + 10))} className="px-1.5 py-0.5 hover:bg-blue-800 rounded">+</button>
             <span className="w-8 text-right">{zoom}%</span>
           </div>
         </div>

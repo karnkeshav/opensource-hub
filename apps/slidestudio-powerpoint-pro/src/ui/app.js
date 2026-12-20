@@ -206,9 +206,13 @@ export class App {
     this.commitText();
     this.sw.focus({ preventScroll: true });
     const hd = e.target.dataset && e.target.dataset.h, kel = e.target.closest('#stage [data-k]'), k = kel && kel.dataset.k;
+    const touch = e.pointerType === 'touch';
     if (!hd) {
       if (!this.movable(k)) { this.select([]); return; }
       if (e.shiftKey || e.ctrlKey) { this.select(this.sel.includes(k) ? this.sel.filter((x) => x !== k) : [...this.sel, k]); return; }
+      const now = Date.now(), prev = this._lastBoxTap;
+      this._lastBoxTap = touch ? { k, t: now } : null;
+      if (touch && prev && prev.k === k && now - prev.t < 350) { this._lastBoxTap = null; this.editBox(k); return; }
       if (!this.sel.includes(k)) this.select([k]);
     }
     const z = this.z, sx = e.clientX, sy = e.clientY, d = this.deck;
@@ -218,6 +222,7 @@ export class App {
     const XS = [0, d.w / 2, d.w, ...others.flatMap((b) => [b.x, b.x + b.w / 2, b.x + b.w])], YS = [0, d.h / 2, d.h, ...others.flatMap((b) => [b.y, b.y + b.h / 2, b.y + b.h])];
     let moved = false, cur = start;
     const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
       let dx = (ev.clientX - sx) / z, dy = (ev.clientY - sy) / z;
       if (!moved && Math.abs(dx) + Math.abs(dy) < 3 / z) return;
       moved = true;
@@ -240,12 +245,15 @@ export class App {
       for (const b of cur) { const el = this.stage.querySelector(`[data-k="${CSS.escape(b.k)}"]`); if (el) Object.assign(el.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' }); }
       const keep = this.sel; this.ovl.innerHTML = ''; this.drawSelRects(cur, guides); this.sel = keep;
     };
-    const up = () => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+    const cleanup = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); };
+    const up = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      cleanup();
       if (moved) this.edit(() => cur.forEach((b) => this.setGeom(this.slide, b.k, { x: b.x, y: b.y, w: b.w, h: b.h })));
       else this.drawSel();
     };
-    addEventListener('pointermove', move); addEventListener('pointerup', up);
+    const cancel = (ev) => { if (ev.pointerId !== e.pointerId) return; cleanup(); this.lastHtml = null; this.renderStage(); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', cancel);
   }
   drawSelRects(list, guides) {
     const z = this.z;
@@ -382,6 +390,24 @@ export class App {
     this.frame.addEventListener('pointerdown', (e) => this.stageDown(e));
     this.frame.addEventListener('dblclick', (e) => this.stageDbl(e));
     this.sw.addEventListener('pointerdown', (e) => { if (e.target === this.sw) { this.commitText(); this.select([]); } });
+    // Two-finger pinch-to-zoom on Android/touchscreens
+    const pts = new Map(); let pinch = null;
+    this.sw.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.zf, next: this.zf }; this.sw.style.touchAction = 'none'; }
+    });
+    this.sw.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'touch' || !pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size >= 2) { const [a, b] = [...pts.values()]; pinch.next = clamp(pinch.z0 * ((Math.hypot(a.x - b.x, a.y - b.y) || 1) / pinch.d0), 0.25, 4); }
+    });
+    const endSwTouch = (e) => {
+      if (e.pointerType !== 'touch') return;
+      pts.delete(e.pointerId);
+      if (pinch && pts.size < 2) { const p = pinch; pinch = null; this.sw.style.touchAction = ''; if (Math.abs(p.next - this.zf) > 0.04) this.setZoom(p.next); }
+    };
+    this.sw.addEventListener('pointerup', endSwTouch); this.sw.addEventListener('pointercancel', endSwTouch);
     this.frame.addEventListener('contextmenu', (e) => { const kel = e.target.closest('#stage [data-k]'); if (kel && this.movable(kel.dataset.k) && !this.sel.includes(kel.dataset.k)) this.select([kel.dataset.k]); if (this.editing) return; e.preventDefault(); this.cmd('boxMenu', { x: e.clientX, y: e.clientY }); });
     this.sw.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); this.setZoom(this.zf * (e.deltaY < 0 ? 1.1 : 0.9)); } }, { passive: false });
     new ResizeObserver(() => { if (!this.editing) { this.renderStage(); this.renderRail(); if (this.view === 'sorter') this.renderSorter(); } }).observe($('#main'));

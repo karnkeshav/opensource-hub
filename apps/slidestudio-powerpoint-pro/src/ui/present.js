@@ -12,7 +12,8 @@ export function present(app, start, presenter) {
   let fz = 22;
   const side = presenter ? h('div', { class: 'pside' }, h('div', { class: 'plabel' }, 'Next'), next, h('div', { class: 'pbar' }, clock, count),
     h('div', { class: 'pbar' }, btn('◀', () => go(pos - 1), 'Previous'), btn('▶', () => go(pos + 1), 'Next'), btn('⏸ / ▶', () => { held = held ? (t0 += Date.now() - held, 0) : Date.now(); }, 'Pause timer'), btn('↺', () => { t0 = Date.now(); held = 0; }, 'Restart timer'), btn('A−', () => { fz = Math.max(12, fz - 3); notes.style.fontSize = fz + 'px'; }), btn('A+', () => { fz += 3; notes.style.fontSize = fz + 'px'; }), btn('Audience window', openAud), btn('End', end)), notes) : null;
-  const wrap = h('div', { id: 'pres', class: presenter ? 'presenter' : '', tabindex: '0', role: 'dialog', 'aria-label': presenter ? 'Presenter view' : 'Slide show' }, h('style', null, CSS), main, side, shade);
+  const exitBtn = !presenter ? h('button', { type: 'button', class: 'pend-btn', onclick: end }, '✕ Exit') : null;
+  const wrap = h('div', { id: 'pres', class: presenter ? 'presenter' : '', tabindex: '0', role: 'dialog', 'aria-label': presenter ? 'Presenter view' : 'Slide show' }, h('style', null, CSS), main, side, shade, exitBtn);
   document.body.append(wrap);
   app.presenting = true;
   const fit = (host, i, tr) => {
@@ -66,7 +67,13 @@ export function present(app, start, presenter) {
   const onR = () => draw();
   addEventListener('keydown', key, true);
   addEventListener('resize', onR);
-  main.addEventListener('click', (e) => go(pos + (e.clientX < main.getBoundingClientRect().left + main.clientWidth / 4 ? -1 : 1)));
+  let sx = null;
+  main.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+  main.addEventListener('pointerup', (e) => {
+    if (sx !== null && Math.abs(e.clientX - sx) > 40) { const dx = e.clientX - sx; sx = null; go(pos + (dx < 0 ? 1 : -1)); return; }
+    sx = null;
+    go(pos + (e.clientX < main.getBoundingClientRect().left + main.clientWidth / 4 ? -1 : 1));
+  });
   wrap.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !presenter && wrap.isConnected) draw(); });
   if (!presenter && wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
   wrap.focus();

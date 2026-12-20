@@ -1,5 +1,5 @@
 /* Offline cache service worker for Open Source Hub + hosted offline web apps */
-const CACHE = 'oshub-v2-android';
+const CACHE = 'oshub-v3-android';
 const PRECACHE = [
   './',
   './index.html',

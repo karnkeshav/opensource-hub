@@ -24,11 +24,13 @@ export class Grid {
     this.sel = { r1: 0, c1: 0, r2: 0, c2: 0 }; this.act = { r: 0, c: 0 };
     this.extR = 200; this.extC = 40; this.layoutDirty = true;
     this.drag = null; this.ants = null; this.fillPreview = null; this.pointer = null;
-    this.theme = {};
+    this.theme = {}; this._tpts = new Map(); this._pinch = null; this._lastTap = null;
     this.sc.addEventListener('scroll', () => { this.growCheck(); this.invalidate(); });
-    this.sc.addEventListener('mousedown', (e) => this.down(e));
+    this.sc.addEventListener('pointerdown', (e) => this.down(e));
     this.sc.addEventListener('dblclick', (e) => this.dbl(e));
-    this.sc.addEventListener('mousemove', (e) => this.hover(e));
+    this.sc.addEventListener('pointermove', (e) => this.hover(e));
+    this.sc.addEventListener('pointerup', (e) => this.touchEnd(e));
+    this.sc.addEventListener('pointercancel', (e) => this.touchEnd(e));
     this.sc.addEventListener('contextmenu', (e) => this.ctxMenu(e));
     this.sc.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); app.setZoom(this.z * (e.deltaY < 0 ? 1.1 : 0.9)); } }, { passive: false });
     new ResizeObserver(() => this.resize()).observe(host);
@@ -419,25 +421,34 @@ export class Grid {
   local(e) { const r = this.sc.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   onScrollbar(e) { const r = this.sc.getBoundingClientRect(); return e.clientX - r.left > this.sc.clientWidth || e.clientY - r.top > this.sc.clientHeight; }
 
-  hit(x, y) {
+  touchEnd(e) {
+    if (e.pointerType !== 'touch') return;
+    this._tpts.delete(e.pointerId);
+    if (this._pinch && this._tpts.size < 2) {
+      const p = this._pinch; this._pinch = null;
+      this.sc.style.touchAction = '';
+      if (p.nextZ && Math.abs(p.nextZ - this.z) > 0.04) this.app.setZoom(p.nextZ);
+    }
+  }
+  hit(x, y, pad = 4) {
     const sh = this.sh;
     if (x < HDR_W && y < HDR_H) return { zone: 'corner' };
     if (y < HDR_H) {
       const c = this.colAt(x);
       const edge = this.X(c + 1);
-      if (Math.abs(x - edge) < 4) return { zone: 'colEdge', c };
+      if (Math.abs(x - edge) < pad) return { zone: 'colEdge', c };
       const prev = c > 0 ? this.X(c) : -99;
-      if (Math.abs(x - prev) < 4 && c > 0) return { zone: 'colEdge', c: c - 1 };
+      if (Math.abs(x - prev) < pad && c > 0) return { zone: 'colEdge', c: c - 1 };
       return { zone: 'col', c };
     }
     if (x < HDR_W) {
       const r = this.rowAt(y);
-      if (Math.abs(y - this.Y(r + 1)) < 4) return { zone: 'rowEdge', r };
-      if (r > 0 && Math.abs(y - this.Y(r)) < 4) return { zone: 'rowEdge', r: r - 1 };
+      if (Math.abs(y - this.Y(r + 1)) < pad) return { zone: 'rowEdge', r };
+      if (r > 0 && Math.abs(y - this.Y(r)) < pad) return { zone: 'rowEdge', r: r - 1 };
       return { zone: 'row', r };
     }
     const hx = this.X(this.sel.c2 + 1), hy = this.Y(this.sel.r2 + 1);
-    if (Math.abs(x - hx) < 6 && Math.abs(y - hy) < 6) return { zone: 'fill' };
+    if (Math.abs(x - hx) < Math.max(6, pad) && Math.abs(y - hy) < Math.max(6, pad)) return { zone: 'fill' };
     const r = this.rowAt(y), c = this.colAt(x);
     const dv = dvAt(sh, this.act.r, this.act.c);
     if (dv && dv.type === 'list' && r === this.act.r && c === this.act.c) { const b = this.btnRect(r, c); if (x >= b.x && y >= b.y && x <= b.x + b.s && y <= b.y + b.s) return { zone: 'dv', r, c }; }
@@ -446,6 +457,15 @@ export class Grid {
   }
 
   hover(e) {
+    if (e.pointerType === 'touch') {
+      if (this._tpts.has(e.pointerId)) this._tpts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this._pinch && this._tpts.size >= 2) {
+        const [a, b] = [...this._tpts.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        this._pinch.nextZ = Math.max(0.5, Math.min(2, this._pinch.z0 * (d / this._pinch.d0)));
+      }
+      return;
+    }
     if (this.drag || this.onScrollbar(e)) return;
     const { x, y } = this.local(e);
     const h = this.hit(x, y);
@@ -484,49 +504,78 @@ export class Grid {
   }
 
   down(e) {
+    const touch = e.pointerType === 'touch';
+    this.app.lastTouch = touch;
+    if (touch) {
+      this._tpts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this._tpts.size === 2) {
+        const [a, b] = [...this._tpts.values()];
+        this._pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.z, nextZ: this.z };
+        this.drag = null; this.sc.style.touchAction = 'none';
+        return;
+      }
+      if (this._tpts.size > 2) return;
+    }
     if (e.button === 2) { this.pendingCtx = this.hit(...Object.values(this.local(e))); return; }
-    if (e.button !== 0 || this.onScrollbar(e)) return;
+    if (e.button !== 0 || (!touch && this.onScrollbar(e))) return;
     const { x, y } = this.local(e);
-    const h = this.hit(x, y);
+    const h = this.hit(x, y, touch ? 12 : 4);
     this.app.focusSink();
     const app = this.app;
     if (h.zone === 'colEdge' || h.zone === 'rowEdge') {
       const horiz = h.zone === 'colEdge';
       const sel = (horiz && this.sel.c1 <= h.c && this.sel.c2 >= h.c && this.sel.r1 === 0 && this.sel.r2 >= MAXR - 1) ? this.sel : null;
       this.drag = { kind: horiz ? 'colW' : 'rowH', idx: horiz ? h.c : h.r, start: horiz ? e.clientX : e.clientY, orig: horiz ? (this.sh.colW.get(h.c) ?? DEF_W) : (this.sh.rowH.get(h.r) ?? DEF_H), sel };
-      this.track();
+      if (touch) this.sc.style.touchAction = 'none';
+      this.track(e.pointerId);
       return;
     }
-    if (h.zone === 'fill') { this.drag = { kind: 'fill', src: { ...this.sel } }; this.track(); return; }
+    if (h.zone === 'fill') {
+      this.drag = { kind: 'fill', src: { ...this.sel } };
+      if (touch) this.sc.style.touchAction = 'none';
+      this.track(e.pointerId); return;
+    }
     if (h.zone === 'dv') { app.showDvList(); return; }
     if (h.zone === 'filter') { app.showFilterMenu(h.c); return; }
     if (app.editing) {
       // clicking another cell while typing a formula inserts a reference
-      if (h.zone === 'cell' && app.canPoint()) { this.drag = { kind: 'point', r: h.r, c: h.c }; app.pointRef(h.r, h.c, h.r, h.c); this.track(); e.preventDefault(); return; }
+      if (h.zone === 'cell' && app.canPoint()) { this.drag = { kind: 'point', r: h.r, c: h.c }; app.pointRef(h.r, h.c, h.r, h.c); this.track(e.pointerId); e.preventDefault(); return; }
       app.commitEdit(0, 0);
     }
     if (h.zone === 'corner') { this.setSel(0, 0, MAXR - 1, MAXC - 1, { r: 0, c: 0 }); return; }
     if (h.zone === 'col') {
       const keep = e.shiftKey ? this.act.c : h.c;
       this.setSel(0, keep, MAXR - 1, h.c, e.shiftKey ? this.act : { r: 0, c: h.c });
-      this.drag = { kind: 'selCol', from: keep }; this.track(); return;
+      if (!touch) { this.drag = { kind: 'selCol', from: keep }; this.track(e.pointerId); }
+      return;
     }
     if (h.zone === 'row') {
       const keep = e.shiftKey ? this.act.r : h.r;
       this.setSel(keep, 0, h.r, MAXC - 1, e.shiftKey ? this.act : { r: h.r, c: 0 });
-      this.drag = { kind: 'selRow', from: keep }; this.track(); return;
+      if (!touch) { this.drag = { kind: 'selRow', from: keep }; this.track(e.pointerId); }
+      return;
+    }
+    if (touch) {
+      const now = Date.now(), prev = this._lastTap;
+      this._lastTap = { r: h.r, c: h.c, t: now };
+      this.moveActive(h.r, h.c, false);
+      if (prev && prev.r === h.r && prev.c === h.c && now - prev.t < 350) { this._lastTap = null; app.beginEdit(null, 'edit'); }
+      return;
     }
     if (e.shiftKey) this.moveActive(h.r, h.c, true);
     else this.moveActive(h.r, h.c, false);
     this.drag = { kind: 'sel' };
-    this.track();
+    this.track(e.pointerId);
   }
 
-  track() {
-    const move = (e) => this.dragMove(e);
-    const up = (e) => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); clearInterval(this.auto); this.dragEnd(e); };
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', up);
+  track(pid) {
+    const move = (e) => { if (pid == null || e.pointerId === pid) this.dragMove(e); };
+    const clean = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); clearInterval(this.auto); this.sc.style.touchAction = ''; };
+    const up = (e) => { if (pid != null && e.pointerId !== pid) return; clean(); this.dragEnd(e); };
+    const cancel = (e) => { if (pid != null && e.pointerId !== pid) return; clean(); this.drag = null; this.fillPreview = null; this.invalidate(); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
     this.lastE = null;
     this.auto = setInterval(() => { if (this.lastE) this.autoScroll(this.lastE); }, 40);
   }
